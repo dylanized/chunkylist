@@ -500,7 +500,8 @@ h1 .title-icon {
   right: 0;
   left: auto;
   transform: none;
-  background-color: var(--color-bg-white);
+  /* Same background as a featured (starred) todo item */
+  background-color: var(--color-warning-light);
   border-radius: 8px;
   box-shadow: 0 4px 12px var(--color-shadow-light);
   border: 1px solid var(--color-bg:-white);
@@ -519,7 +520,7 @@ h1 .title-icon {
   right: 0;
   border-width: 0 8px 8px 8px;
   border-style: solid;
-  border-color: transparent transparent var(--color-bg-white) transparent;
+  border-color: transparent transparent var(--color-warning-light) transparent;
   filter: drop-shadow(0 -1px 1px var(--color-border-medium));
 }
 
@@ -650,6 +651,20 @@ h1 .title-icon {
   .todo-list,
   .add-todo {
     max-width: calc(100vw - 4px);
+  }
+
+  /* Tighter icon cluster, as on phones, without shrinking the row */
+  .todo-list li .item-actions {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .todo-list li .star-btn {
+    padding: 4px;
+  }
+
+  .todo-list li .delete-btn {
+    padding: 4px 5px;
   }
 }
 
