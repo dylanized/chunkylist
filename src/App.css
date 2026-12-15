@@ -208,6 +208,7 @@ h1 .title-icon {
   display: flex;
   align-items: center;
   padding: 0;
+  margin-bottom: 0;
   border-bottom: 1px solid var(--color-border-light);
   background: var(--color-bg-white);
   transition: background-color 0.2s ease;
@@ -496,57 +497,65 @@ h1 .title-icon {
 
 .kebab-popover {
   position: absolute;
-  top: calc(100% + 5px);
+  /* Tuck the card right under the icon: no dead space to cross on the way in */
+  top: calc(100% - 2px);
   right: 0;
   left: auto;
-  transform: none;
-  background-color: var(--color-bg-white);
-  border-radius: 8px;
-  box-shadow: 0 4px 12px var(--color-shadow-light);
-  border: 1px solid var(--color-bg:-white);
-  padding: 6px 0;
-  min-width: 150px;
+  transform: translateY(-4px);
+  /* Same background as a featured (starred) todo item */
+  background-color: var(--color-warning-light);
+  border-radius: 12px;
+  /* Two layers: a soft lift, plus a hairline that reads on the cream */
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(255, 152, 0, 0.28);
+  padding: 6px;
+  min-width: 176px;
   z-index: 100;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.2s ease, visibility 0.2s ease;
-}
-
-.kebab-popover::before {
-  content: "";
-  position: absolute;
-  top: -8px;
-  right: 0;
-  border-width: 0 8px 8px 8px;
-  border-style: solid;
-  border-color: transparent transparent var(--color-bg-white) transparent;
-  filter: drop-shadow(0 -1px 1px var(--color-border-medium));
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
 }
 
 .kebab-menu-wrapper:hover .kebab-popover,
 .kebab-menu-wrapper.menu-active .kebab-popover {
   opacity: 1;
   visibility: visible;
+  transform: translateY(0);
 }
 
 .kebab-menu-item {
-  padding: 8px 12px;
-  cursor: pointer;
   display: flex;
   align-items: center;
-  gap: 8px;
-  transition: color 0.2s ease;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
   color: var(--color-text-medium);
   font-size: 0.85em;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.kebab-menu-item + .kebab-menu-item {
+  margin-top: 2px;
 }
 
 .kebab-menu-item:hover {
+  background-color: var(--color-warning-lighter);
   color: var(--color-text-dark);
 }
 
 .kebab-menu-item svg {
   width: 14px;
+  flex-shrink: 0;
   color: var(--color-text-lighter);
+  transition: color 0.15s ease;
 }
 
 .kebab-menu-item:hover svg {
@@ -651,6 +660,20 @@ h1 .title-icon {
   .add-todo {
     max-width: calc(100vw - 4px);
   }
+
+  /* Tighter icon cluster, as on phones, without shrinking the row */
+  .todo-list li .item-actions {
+    gap: 4px;
+    padding: 6px;
+  }
+
+  .todo-list li .star-btn {
+    padding: 4px;
+  }
+
+  .todo-list li .delete-btn {
+    padding: 4px 5px;
+  }
 }
 
 @media screen and (max-width: 480px) {
@@ -679,12 +702,12 @@ h1 .title-icon {
     right: 0;
     left: auto;
     max-width: calc(100vw - 24px);
-    transform: none;
+    transform: translateY(-4px);
   }
 
-  .kebab-popover::before {
-    left: auto;
-    right: 14px;
+  .kebab-menu-wrapper:hover .kebab-popover,
+  .kebab-menu-wrapper.menu-active .kebab-popover {
+    transform: translateY(0);
   }
 
   .todo-list li .item-actions {
@@ -707,7 +730,6 @@ h1 .title-icon {
 
   .todo-list li {
     padding: 0;
-    margin-bottom: 5px;
   }
 
   .todo-left {
