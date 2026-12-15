@@ -639,6 +639,20 @@ h1 .title-icon {
   }
 }
 
+/* Between 481px and 768px the 100% max-width leaves the list 10px short of the
+   screen and capped at 500px; let it use the full width there. */
+@media screen and (min-width: 481px) and (max-width: 768px) {
+  .container {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .todo-list,
+  .add-todo {
+    max-width: calc(100vw - 4px);
+  }
+}
+
 @media screen and (max-width: 480px) {
   .container {
     /* The 768px rule sets max-width: 100%, which lets the container shrink
