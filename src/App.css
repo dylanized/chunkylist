@@ -667,14 +667,11 @@ h1 .title-icon {
   }
 
   .todo-list li .item-actions {
-    width: 100%;
     justify-content: flex-end;
-    padding-left: 40px;
-    margin-top: 5px;
   }
 
   .todo-text {
-    width: calc(100% - 40px);
+    min-width: 0;
   }
 
   .todo-list li {
