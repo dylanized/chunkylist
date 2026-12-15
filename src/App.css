@@ -479,6 +479,8 @@ h1 .title-icon {
   position: fixed;
   top: 10px;
   right: 20px;
+  /* Sits above the page content so the open menu is the top layer */
+  z-index: 100;
 }
 
 .kebab-icon {
@@ -504,7 +506,7 @@ h1 .title-icon {
   border: 1px solid var(--color-bg:-white);
   padding: 6px 0;
   min-width: 150px;
-  z-index: 10;
+  z-index: 100;
   opacity: 0;
   visibility: hidden;
   transition: opacity 0.2s ease, visibility 0.2s ease;
@@ -656,14 +658,16 @@ h1 .title-icon {
 
   .kebab-popover {
     min-width: 200px;
-    right: -50px;
+    /* Line the menu up under the icon; keep it on screen */
+    right: 0;
     left: auto;
+    max-width: calc(100vw - 24px);
     transform: none;
   }
 
   .kebab-popover::before {
     left: auto;
-    right: 60px;
+    right: 14px;
   }
 
   .todo-list li .item-actions {
