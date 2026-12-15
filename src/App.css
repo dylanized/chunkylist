@@ -50,6 +50,10 @@
   --desktop-width: 500px;
 }
 
+body {
+  background-color: #eee;
+}
+
 .container {
   max-width: 600px;
   margin: 0 auto;
