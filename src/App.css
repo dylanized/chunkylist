@@ -672,6 +672,16 @@ h1 .title-icon {
 
   .todo-list li .item-actions {
     justify-content: flex-end;
+    gap: 2px;
+    padding: 4px 6px;
+  }
+
+  .todo-list li .star-btn {
+    padding: 4px;
+  }
+
+  .todo-list li .delete-btn {
+    padding: 4px 5px;
   }
 
   .todo-text {
