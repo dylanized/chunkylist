@@ -497,7 +497,7 @@ h1 .title-icon {
 
 .kebab-popover {
   position: absolute;
-  top: calc(100% + 8px);
+  top: calc(100% + 4px);
   right: 0;
   left: auto;
   transform: translateY(-4px);
@@ -516,21 +516,6 @@ h1 .title-icon {
     opacity 0.18s ease,
     transform 0.18s ease,
     visibility 0.18s ease;
-}
-
-.kebab-popover::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  /* Point at the kebab icon, which sits 8px in from the popover's right edge */
-  right: 9px;
-  width: 12px;
-  height: 12px;
-  background-color: var(--color-warning-light);
-  border-top: 1px solid rgba(255, 152, 0, 0.28);
-  border-left: 1px solid rgba(255, 152, 0, 0.28);
-  border-radius: 3px 0 0 0;
-  transform: rotate(45deg);
 }
 
 .kebab-menu-wrapper:hover .kebab-popover,
