@@ -497,7 +497,8 @@ h1 .title-icon {
 
 .kebab-popover {
   position: absolute;
-  top: calc(100% + 4px);
+  /* Tuck the card right under the icon: no dead space to cross on the way in */
+  top: calc(100% - 2px);
   right: 0;
   left: auto;
   transform: translateY(-4px);
