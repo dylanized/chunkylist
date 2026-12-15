@@ -641,6 +641,9 @@ h1 .title-icon {
 
 @media screen and (max-width: 480px) {
   .container {
+    /* The 768px rule sets max-width: 100%, which lets the container shrink
+       below the screen. Keep it full width so the list uses the whole screen. */
+    width: 100%;
     padding: 5px 5px 10px;
   }
 
