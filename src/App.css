@@ -522,7 +522,8 @@ h1 .title-icon {
   content: "";
   position: absolute;
   top: -7px;
-  right: 6px;
+  /* Point at the kebab icon, which sits 8px in from the popover's right edge */
+  right: 9px;
   width: 12px;
   height: 12px;
   background-color: var(--color-warning-light);
@@ -716,11 +717,6 @@ h1 .title-icon {
     left: auto;
     max-width: calc(100vw - 24px);
     transform: translateY(-4px);
-  }
-
-  .kebab-popover::before {
-    left: auto;
-    right: 6px;
   }
 
   .kebab-menu-wrapper:hover .kebab-popover,
