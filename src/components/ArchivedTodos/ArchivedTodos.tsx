@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faCircleCheck } from "@fortawesome/free-regular-svg-icons"
-import type { ArchivedTodosProps as ArchivedTodosProps } from "../chunky-types"
+import type { ArchivedTodosProps as ArchivedTodosProps } from "../../chunky-types"
 
 export function ArchivedTodos({
   todosArr,
