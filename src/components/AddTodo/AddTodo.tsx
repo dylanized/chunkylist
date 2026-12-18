@@ -1,15 +1,27 @@
 import { useState, ChangeEvent } from "react"
+import { Todo } from "../../chunky-types"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faPlus } from "@fortawesome/free-solid-svg-icons"
 import { AddTodoProps } from "../../chunky-types"
 
-export function AddTodo({ onAddTodo }: AddTodoProps) {
+export function AddTodo({ setActiveTodosArr }: AddTodoProps) {
   const [newTodoStr, setNewTodoStr] = useState("")
 
   const addTodo = (): void => {
-    if (newTodoStr.trim() === "") return
+    const textStr: string = newTodoStr.trim()
+    if (textStr === "") return
 
-    onAddTodo(newTodoStr)
+    // Build from the current array inside the updater, so a second add in the
+    // same tick cannot overwrite the first one.
+    setActiveTodosArr((currentTodosArr: Todo[]) => [
+      ...currentTodosArr,
+      {
+        id: Date.now(),
+        textStr,
+        isCompleted: false,
+        isSelected: false,
+      },
+    ])
     setNewTodoStr("")
   }
 

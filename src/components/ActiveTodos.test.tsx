@@ -1,8 +1,8 @@
-import { render, screen } from "@testing-library/react"
+import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import { ActiveTodos } from "./ActiveTodos"
 import { arrayMove } from "@dnd-kit/sortable"
-import { ActiveTodosProps, FlexibleObject, Todo } from "../chunky-types"
+import { Todo } from "../chunky-types"
 
 // Create mock types for testing
 interface MockDragEndEvent {
@@ -55,156 +55,159 @@ describe("ActiveTodos", () => {
     { id: 3, textStr: "Task 3", isCompleted: false, isSelected: false },
   ]
 
-  const mockProps: ActiveTodosProps & { onReorder: FlexibleObject } = {
-    todosArr: mockTodosArr,
-    onToggle: jest.fn(),
-    onDelete: jest.fn(),
-    onEditSubmit: jest.fn(),
-    onReorder: jest.fn(),
-    onStarSelect: jest.fn(),
+  let setActiveTodosArr: jest.Mock
+
+  // The component uses the updater form, so run the updater on given state
+  const applied = (
+    updater: unknown,
+    todosArr: Todo[] = mockTodosArr,
+  ): Todo[] => (typeof updater === "function" ? updater(todosArr) : [])
+
+  const lastUpdate = (todosArr: Todo[] = mockTodosArr): Todo[] =>
+    applied(setActiveTodosArr.mock.calls.at(-1)?.[0], todosArr)
+
+  const drag = (activeId: number, overId: number | null): void => {
+    ;(
+      global as unknown as { mockDragEnd: (event: MockDragEndEvent) => void }
+    ).mockDragEnd({
+      active: { id: activeId },
+      over: overId ? { id: overId } : null,
+    })
   }
 
   beforeEach(() => {
-    jest.clearAllMocks()
+    setActiveTodosArr = jest.fn()
   })
+
+  const renderList = (todosArr: Todo[] = mockTodosArr): void => {
+    render(
+      <ActiveTodos todosArr={todosArr} setActiveTodosArr={setActiveTodosArr} />,
+    )
+  }
 
   it("renders the todo list with correct number of items", () => {
-    render(<ActiveTodos {...mockProps} />)
+    renderList()
 
-    const todoItems: unknown[] = screen.getAllByRole("listitem")
-    expect(todoItems).toHaveLength(mockTodosArr.length)
+    expect(screen.getAllByRole("listitem")).toHaveLength(mockTodosArr.length)
   })
 
-  it("calls onReorder with correct order when items are reordered", () => {
-    render(<ActiveTodos {...mockProps} />)
+  it("reorders with arrayMove when an item is dropped on another", () => {
+    renderList()
 
-    // Simulate a drag end event
-    const mockDragEndEvent: MockDragEndEvent = {
-      active: { id: 1 },
-      over: { id: 3 },
-    }
+    drag(1, 3)
 
-    // Call the onDragEnd handler directly
-    ;(
-      global as unknown as { mockDragEnd: (event: MockDragEndEvent) => void }
-    ).mockDragEnd(mockDragEndEvent)
-
-    // Calculate the expected new order
-    const oldIndex: number = mockTodosArr.findIndex(
-      (todo) => todo.id === mockDragEndEvent.active.id,
+    const expectedIds: number[] = arrayMove(mockTodosArr, 0, 2).map(
+      (todo) => todo.id,
     )
-    const newIndex: number = mockTodosArr.findIndex(
-      (todo) => todo.id === mockDragEndEvent.over!.id,
-    )
-    const newOrder: Todo[] = arrayMove(mockTodosArr, oldIndex, newIndex)
-    const expectedIds: number[] = newOrder.map((todo) => todo.id as number)
 
-    // Check that onReorder was called with the correct order
-    expect(mockProps.onReorder).toHaveBeenCalledWith(expectedIds)
+    expect(lastUpdate().map((todo) => todo.id)).toEqual(expectedIds)
   })
 
-  it("doesn't call onReorder when drag ends on the same item", () => {
-    render(<ActiveTodos {...mockProps} />)
+  it("leaves the list alone when drag ends on the same item", () => {
+    renderList()
 
-    // Simulate a drag end event where the item is dropped on itself
-    const mockDragEndEvent: MockDragEndEvent = {
-      active: { id: 2 },
-      over: { id: 2 },
-    }
+    drag(2, 2)
 
-    // Call the onDragEnd handler directly
-    ;(
-      global as unknown as { mockDragEnd: (event: MockDragEndEvent) => void }
-    ).mockDragEnd(mockDragEndEvent)
-
-    // Check that onReorder was not called
-    expect(mockProps.onReorder).not.toHaveBeenCalled()
+    expect(setActiveTodosArr).not.toHaveBeenCalled()
   })
 
-  it("handles drag end with no target (over is null)", () => {
-    render(<ActiveTodos {...mockProps} />)
+  it("leaves the list alone when the drag has no target", () => {
+    renderList()
 
-    // Simulate a drag end event with no target
-    const mockDragEndEvent: MockDragEndEvent = {
-      active: { id: 1 },
-      over: null,
-    }
+    drag(1, null)
 
-    // Call the onDragEnd handler directly
-    ;(
-      global as unknown as { mockDragEnd: (event: MockDragEndEvent) => void }
-    ).mockDragEnd(mockDragEndEvent)
-
-    // Since there's no over target, onReorder should not be called with a meaningful reordering
-    // But the implementation might still call it with the original order
-    // So we're not testing for not.toHaveBeenCalled() but rather checking the order hasn't changed
-    expect(mockProps.onReorder).toHaveBeenCalledWith([2, 3, 1])
+    expect(setActiveTodosArr).not.toHaveBeenCalled()
   })
 
-  it("correctly reorders multiple items", () => {
-    // Create a larger list to test multiple reorderings
-    const largeMockTodosArr: Todo[] = [
+  it("reorders from the current array, not the prop it rendered with", () => {
+    const initialTodosArr: Todo[] = [
       { id: 1, textStr: "Task 1", isCompleted: false, isSelected: false },
       { id: 2, textStr: "Task 2", isCompleted: false, isSelected: false },
       { id: 3, textStr: "Task 3", isCompleted: false, isSelected: false },
       { id: 4, textStr: "Task 4", isCompleted: false, isSelected: false },
-      { id: 5, textStr: "Task 5", isCompleted: false, isSelected: false },
     ]
+    renderList(initialTodosArr)
 
-    const largeMockProps: ActiveTodosProps = {
-      ...mockProps,
-      todosArr: largeMockTodosArr,
-    }
+    // Something else changed the list before the drop landed
+    const currentTodosArr: Todo[] = arrayMove(initialTodosArr, 0, 3)
 
-    render(<ActiveTodos {...largeMockProps} />)
+    drag(2, 4)
 
-    // First reordering: Move item 1 to position 3
-    let mockDragEndEvent: MockDragEndEvent = {
-      active: { id: 1 },
-      over: { id: 3 },
-    }
+    // Read off the prop this would still be [1, 3, 4, 2]
+    expect(currentTodosArr.map((todo) => todo.id)).toEqual([2, 3, 4, 1])
+    expect(lastUpdate(currentTodosArr).map((todo) => todo.id)).toEqual([
+      3, 4, 2, 1,
+    ])
+  })
 
-    ;(
-      global as unknown as { mockDragEnd: (event: MockDragEndEvent) => void }
-    ).mockDragEnd(mockDragEndEvent)
+  it("toggles completion of the clicked todo only", () => {
+    renderList()
 
-    // Calculate expected order after first reordering
-    let oldIndex: number = largeMockTodosArr.findIndex(
-      (todo) => todo.id === mockDragEndEvent.active.id,
-    )
-    let newIndex: number = largeMockTodosArr.findIndex(
-      (todo) => todo.id === mockDragEndEvent.over!.id,
-    )
-    const newOrder: Todo[] = arrayMove(largeMockTodosArr, oldIndex, newIndex)
-    let expectedIdsArr: number[] = newOrder.map((todo) => todo.id as number)
+    fireEvent.click(screen.getAllByRole("button", { name: /mark as/i })[0])
 
-    expect(mockProps.onReorder).toHaveBeenCalledWith(expectedIdsArr)
+    const updatedArr: Todo[] = lastUpdate()
+    expect(updatedArr[0].isCompleted).toBe(true)
+    expect(updatedArr[1].isCompleted).toBe(false)
+    expect(updatedArr[2].isCompleted).toBe(false)
+  })
 
-    // Reset the mock to test another reordering
-    mockProps.onReorder.mockClear()
+  it("toggles the star of the clicked todo only", () => {
+    renderList()
 
-    // Second reordering: Move item 5 to position 2
-    mockDragEndEvent = {
-      active: { id: 5 },
-      over: { id: 2 },
-    }
-    ;(
-      global as unknown as { mockDragEnd: (event: MockDragEndEvent) => void }
-    ).mockDragEnd(mockDragEndEvent)
+    fireEvent.click(screen.getAllByTitle("Select todo")[1])
 
-    // For the second test, we need to use the actual implementation logic
-    // The implementation uses the current order of todos in the component
-    // Since we're not actually updating the component's props between tests,
-    // we need to calculate based on the original order
-    oldIndex = largeMockTodosArr.findIndex((todo) => todo.id === 5)
-    newIndex = largeMockTodosArr.findIndex((todo) => todo.id === 2)
-    const finalOrderArr: Todo[] = arrayMove(
-      largeMockTodosArr,
-      oldIndex,
-      newIndex,
-    )
-    expectedIdsArr = finalOrderArr.map((todo) => todo.id as number)
+    const updatedArr: Todo[] = lastUpdate()
+    expect(updatedArr.map((todo) => todo.isSelected)).toEqual([
+      false,
+      true,
+      false,
+    ])
+  })
 
-    expect(mockProps.onReorder).toHaveBeenCalledWith(expectedIdsArr)
+  it("deletes the clicked todo", () => {
+    renderList()
+
+    fireEvent.click(screen.getAllByTitle("Delete todo")[0])
+
+    expect(lastUpdate().map((todo) => todo.id)).toEqual([2, 3])
+  })
+
+  it("saves edited text on blur", () => {
+    renderList()
+
+    const span: HTMLElement = screen.getByText("Task 2")
+    span.textContent = "Task 2 edited"
+    fireEvent.blur(span)
+
+    const updatedArr: Todo[] = lastUpdate()
+    expect(updatedArr[1].textStr).toBe("Task 2 edited")
+    expect(updatedArr[0].textStr).toBe("Task 1")
+  })
+
+  it("restores the original text when an edit is cleared or unchanged", () => {
+    renderList()
+
+    const span: HTMLElement = screen.getByText("Task 2")
+    span.textContent = "   "
+    fireEvent.blur(span)
+
+    expect(setActiveTodosArr).not.toHaveBeenCalled()
+    expect(span.textContent).toBe("Task 2")
+  })
+
+  it("keeps edits made while the drag handle is used", () => {
+    // A drag on a list that has an edited item must not resurrect old text
+    const editedTodosArr: Todo[] = [
+      { id: 1, textStr: "Renamed", isCompleted: false, isSelected: false },
+      { id: 2, textStr: "Task 2", isCompleted: false, isSelected: false },
+    ]
+    renderList(editedTodosArr)
+
+    drag(1, 2)
+
+    expect(lastUpdate(editedTodosArr).map((todo) => todo.textStr)).toEqual([
+      "Task 2",
+      "Renamed",
+    ])
   })
 })

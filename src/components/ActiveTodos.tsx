@@ -21,24 +21,38 @@ import { CSS } from "@dnd-kit/utilities"
 
 interface SortableTodoItemProps {
   todo: Todo
-  onToggle: (id: number) => void
-  onDelete: (id: number) => void
-  handleEditSubmit: (id: number, text: string) => void
-  onStarSelect: (id: number) => void
+  setActiveTodosArr: React.Dispatch<React.SetStateAction<Todo[]>>
 }
 
-export function ActiveTodos({
-  todosArr,
-  onToggle,
-  onDelete,
-  onEditSubmit,
-  onReorder,
-  onStarSelect,
-}: ActiveTodosProps) {
-  const handleEditSubmit = (id: number, text: string) => {
-    if (text.trim() !== "") {
-      onEditSubmit(id, text)
-    }
+// Apply a change to one todo, leaving the others untouched. Built from the
+// current array inside the updater, so handlers never work from stale state.
+const updateTodo = (
+  setActiveTodosArr: React.Dispatch<React.SetStateAction<Todo[]>>,
+  idInt: number,
+  changes: Partial<Todo>,
+): void => {
+  setActiveTodosArr((currentTodosArr: Todo[]) =>
+    currentTodosArr.map((todo) =>
+      todo.id === idInt ? { ...todo, ...changes } : todo,
+    ),
+  )
+}
+
+export function ActiveTodos({ todosArr, setActiveTodosArr }: ActiveTodosProps) {
+  const handleDragEnd = (activeId: number, overId: number | undefined) => {
+    if (overId === undefined || activeId === overId) return
+
+    setActiveTodosArr((currentTodosArr: Todo[]) => {
+      const oldIndex: number = currentTodosArr.findIndex(
+        (todo) => todo.id === activeId,
+      )
+      const newIndex: number = currentTodosArr.findIndex(
+        (todo) => todo.id === overId,
+      )
+      if (oldIndex === -1 || newIndex === -1) return currentTodosArr
+
+      return arrayMove(currentTodosArr, oldIndex, newIndex)
+    })
   }
 
   return (
@@ -46,12 +60,7 @@ export function ActiveTodos({
       collisionDetection={closestCenter}
       onDragEnd={(event) => {
         const { active, over } = event
-        if (active.id !== over?.id) {
-          const oldIndex = todosArr.findIndex((todo) => todo.id === active.id)
-          const newIndex = todosArr.findIndex((todo) => todo.id === over?.id)
-          const newOrder = arrayMove(todosArr, oldIndex, newIndex)
-          onReorder(newOrder.map((todo) => todo.id))
-        }
+        handleDragEnd(active.id as number, over?.id as number | undefined)
       }}
     >
       <SortableContext
@@ -63,10 +72,7 @@ export function ActiveTodos({
             <SortableTodoItem
               key={todo.id}
               todo={todo}
-              onToggle={onToggle}
-              onDelete={onDelete}
-              handleEditSubmit={handleEditSubmit}
-              onStarSelect={onStarSelect}
+              setActiveTodosArr={setActiveTodosArr}
             />
           ))}
         </ul>
@@ -75,13 +81,7 @@ export function ActiveTodos({
   )
 }
 
-function SortableTodoItem({
-  todo,
-  onToggle,
-  onDelete,
-  handleEditSubmit,
-  onStarSelect,
-}: SortableTodoItemProps) {
+function SortableTodoItem({ todo, setActiveTodosArr }: SortableTodoItemProps) {
   const {
     attributes,
     listeners,
@@ -110,7 +110,9 @@ function SortableTodoItem({
         className="todo-left"
         onClick={(e) => {
           e.stopPropagation()
-          onToggle(todo.id)
+          updateTodo(setActiveTodosArr, todo.id, {
+            isCompleted: !todo.isCompleted,
+          })
         }}
         role="button"
         aria-label={
@@ -132,7 +134,7 @@ function SortableTodoItem({
           onBlur={(e) => {
             const newText = e.currentTarget.textContent || ""
             if (newText.trim() !== "" && newText !== todo.textStr) {
-              handleEditSubmit(todo.id, newText)
+              updateTodo(setActiveTodosArr, todo.id, { textStr: newText })
             } else {
               // Reset to original text if empty or unchanged
               e.currentTarget.textContent = todo.textStr
@@ -152,7 +154,9 @@ function SortableTodoItem({
         <button
           className="star-btn"
           onClick={() => {
-            onStarSelect(todo.id)
+            updateTodo(setActiveTodosArr, todo.id, {
+              isSelected: !todo.isSelected,
+            })
           }}
           title="Select todo"
         >
@@ -162,7 +166,11 @@ function SortableTodoItem({
         </button>
         <button
           className="delete-btn"
-          onClick={() => onDelete(todo.id)}
+          onClick={() =>
+            setActiveTodosArr((currentTodosArr: Todo[]) =>
+              currentTodosArr.filter((item) => item.id !== todo.id),
+            )
+          }
           title="Delete todo"
         >
           <FontAwesomeIcon icon={faTrash} />

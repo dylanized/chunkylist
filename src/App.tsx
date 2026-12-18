@@ -42,19 +42,6 @@ function App(): JSX.Element {
     localStorage.setItem(ARCHIVED_TODOS_KEY, JSON.stringify(archivedTodosArr))
   }, [titleStr, activeTodosArr, archivedTodosArr])
 
-  const addTodo = (textStr: string): void => {
-    const newTodosArr: Todo[] = [
-      ...activeTodosArr,
-      {
-        id: Date.now(),
-        textStr,
-        isCompleted: false,
-        isSelected: false,
-      },
-    ]
-    setActiveTodosArr(newTodosArr)
-  }
-
   const archiveDone = (): void => {
     const completedItemsArr: Todo[] = activeTodosArr.filter(
       (todo) => todo.isCompleted,
@@ -72,37 +59,6 @@ function App(): JSX.Element {
     setArchivedTodosArr([])
   }
 
-  const deleteTodo = (idInt: number): void => {
-    const newTodosArr: Todo[] = activeTodosArr.filter(
-      (todo) => todo.id !== idInt,
-    )
-    setActiveTodosArr(newTodosArr)
-  }
-
-  const handleEditSubmit = (idInt: number, textStr: string): void => {
-    setActiveTodosArr(
-      activeTodosArr.map((todo) =>
-        todo.id === idInt ? { ...todo, textStr } : todo,
-      ),
-    )
-  }
-
-  const toggleSelection = (idInt: number): void => {
-    const updatedTodosArr: Todo[] = activeTodosArr.map((todo) =>
-      todo.id === idInt ? { ...todo, isSelected: !todo.isSelected } : todo,
-    )
-
-    setActiveTodosArr(updatedTodosArr)
-  }
-
-  const toggleTodo = (idInt: number): void => {
-    setActiveTodosArr(
-      activeTodosArr.map((todo) =>
-        todo.id === idInt ? { ...todo, isCompleted: !todo.isCompleted } : todo,
-      ),
-    )
-  }
-
   return (
     <div className="container">
       <ActionsMenu
@@ -118,20 +74,10 @@ function App(): JSX.Element {
 
       <ActiveTodos
         todosArr={activeTodosArr}
-        onToggle={toggleTodo}
-        onDelete={deleteTodo}
-        onEditSubmit={handleEditSubmit}
-        onReorder={(idsArr: number[]) => {
-          setActiveTodosArr((prev) => {
-            return idsArr
-              .map((idInt) => prev.find((todo) => todo.id === idInt)!)
-              .filter(Boolean)
-          })
-        }}
-        onStarSelect={toggleSelection}
+        setActiveTodosArr={setActiveTodosArr}
       />
 
-      <AddTodo onAddTodo={addTodo} />
+      <AddTodo setActiveTodosArr={setActiveTodosArr} />
 
       {isArchiveVisible && archivedTodosArr.length > 0 && (
         <ArchivedTodos todosArr={archivedTodosArr} />

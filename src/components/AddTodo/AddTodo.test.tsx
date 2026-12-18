@@ -1,69 +1,107 @@
 import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import { AddTodo } from "./AddTodo"
-import { AddTodoProps } from "../../chunky-types"
+import { Todo } from "../../chunky-types"
 
 describe("AddTodo", () => {
-  const mockProps: AddTodoProps = {
-    onAddTodo: jest.fn(),
+  let todosArr: Todo[]
+  let setActiveTodosArr: jest.Mock
+
+  const lastCall = (): Todo[] => {
+    // The component uses the updater form, so run the updater on current state
+    const updater = setActiveTodosArr.mock.calls.at(-1)?.[0]
+    return typeof updater === "function" ? updater(todosArr) : []
   }
 
   beforeEach(() => {
-    jest.clearAllMocks()
+    todosArr = []
+    setActiveTodosArr = jest.fn()
   })
 
-  it("adds the typed text and clears the input when Add is clicked", () => {
-    render(<AddTodo {...mockProps} />)
-
+  const typeInto = (textStr: string): HTMLInputElement => {
     const input: HTMLInputElement =
       screen.getByPlaceholderText("Add a new task")
+    fireEvent.change(input, { target: { value: textStr } })
+    return input
+  }
 
-    fireEvent.change(input, { target: { value: "Buy milk" } })
+  it("adds the typed text and clears the input when Add is clicked", () => {
+    render(<AddTodo setActiveTodosArr={setActiveTodosArr} />)
+
+    const input: HTMLInputElement = typeInto("Buy milk")
     fireEvent.click(screen.getByRole("button", { name: /add/i }))
 
-    expect(mockProps.onAddTodo).toHaveBeenCalledWith("Buy milk")
+    expect(lastCall()).toEqual([
+      {
+        id: expect.any(Number),
+        textStr: "Buy milk",
+        isCompleted: false,
+        isSelected: false,
+      },
+    ])
     expect(input.value).toBe("")
   })
 
   it("adds on Enter", () => {
-    render(<AddTodo {...mockProps} />)
+    render(<AddTodo setActiveTodosArr={setActiveTodosArr} />)
 
-    const input: HTMLInputElement =
-      screen.getByPlaceholderText("Add a new task")
-
-    fireEvent.change(input, { target: { value: "Ship release" } })
+    const input: HTMLInputElement = typeInto("Ship release")
     fireEvent.keyDown(input, { key: "Enter" })
 
-    expect(mockProps.onAddTodo).toHaveBeenCalledWith("Ship release")
+    expect(lastCall()[0].textStr).toBe("Ship release")
     expect(input.value).toBe("")
   })
 
   it("ignores other keys", () => {
-    render(<AddTodo {...mockProps} />)
+    render(<AddTodo setActiveTodosArr={setActiveTodosArr} />)
 
-    const input: HTMLInputElement =
-      screen.getByPlaceholderText("Add a new task")
-
-    fireEvent.change(input, { target: { value: "Buy milk" } })
+    const input: HTMLInputElement = typeInto("Buy milk")
     fireEvent.keyDown(input, { key: "a" })
 
-    expect(mockProps.onAddTodo).not.toHaveBeenCalled()
+    expect(setActiveTodosArr).not.toHaveBeenCalled()
   })
 
   it("does not add blank or whitespace-only text, and keeps what was typed", () => {
-    render(<AddTodo {...mockProps} />)
+    render(<AddTodo setActiveTodosArr={setActiveTodosArr} />)
 
-    const input: HTMLInputElement =
-      screen.getByPlaceholderText("Add a new task")
     const button: HTMLElement = screen.getByRole("button", { name: /add/i })
 
     fireEvent.click(button)
-    expect(mockProps.onAddTodo).not.toHaveBeenCalled()
+    expect(setActiveTodosArr).not.toHaveBeenCalled()
 
-    fireEvent.change(input, { target: { value: "   " } })
+    const input: HTMLInputElement = typeInto("   ")
     fireEvent.click(button)
 
-    expect(mockProps.onAddTodo).not.toHaveBeenCalled()
+    expect(setActiveTodosArr).not.toHaveBeenCalled()
     expect(input.value).toBe("   ")
+  })
+
+  it("appends to the existing todos", () => {
+    todosArr = [
+      {
+        id: 1,
+        textStr: "Existing",
+        isCompleted: false,
+        isSelected: false,
+      },
+    ]
+    render(<AddTodo setActiveTodosArr={setActiveTodosArr} />)
+
+    typeInto("New one")
+    fireEvent.click(screen.getByRole("button", { name: /add/i }))
+
+    expect(lastCall().map((todo) => todo.textStr)).toEqual([
+      "Existing",
+      "New one",
+    ])
+  })
+
+  it("trims the text it stores", () => {
+    render(<AddTodo setActiveTodosArr={setActiveTodosArr} />)
+
+    typeInto("  Buy milk  ")
+    fireEvent.click(screen.getByRole("button", { name: /add/i }))
+
+    expect(lastCall()[0].textStr).toBe("Buy milk")
   })
 })

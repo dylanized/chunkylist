@@ -1,12 +1,10 @@
+import { Dispatch, SetStateAction } from "react"
+
 // Interfaces
 
 export interface ActiveTodosProps {
   todosArr: Todo[]
-  onToggle: (id: number) => void
-  onDelete: (id: number) => void
-  onEditSubmit: (id: number, text: string) => void
-  onReorder: (ids: number[]) => void
-  onStarSelect: (id: number) => void
+  setActiveTodosArr: Dispatch<SetStateAction<Todo[]>>
 }
 
 export interface ArchivedTodosProps {
@@ -14,7 +12,7 @@ export interface ArchivedTodosProps {
 }
 
 export interface AddTodoProps {
-  onAddTodo: (textStr: string) => void
+  setActiveTodosArr: Dispatch<SetStateAction<Todo[]>>
 }
 
 export interface ListTitleProps {
