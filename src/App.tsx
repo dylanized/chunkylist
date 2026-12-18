@@ -1,13 +1,7 @@
 import { useState, useEffect, ChangeEvent, KeyboardEvent } from "react"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import {
-  faPlus,
-  faSquareCheck,
-  faEllipsisH,
-  faArchive,
-  faEye,
-  faTrash,
-} from "@fortawesome/free-solid-svg-icons"
+import { faPlus, faSquareCheck } from "@fortawesome/free-solid-svg-icons"
+import { ActionsMenu } from "./components/ActionsMenu"
 import { ActiveTodos } from "./components/ActiveTodos"
 import { ArchivedTodos } from "./components/ArchivedTodos"
 import { Todo } from "./chunky-types"
@@ -22,7 +16,6 @@ const TITLE_KEY: string = "chunkylist-title"
 function App(): JSX.Element {
   // Remove selectedIds state as we'll use isSelected property on todo items
   const [isArchiveVisible, setIsArchiveVisible] = useState(false)
-  const [isMenuVisible, setIsMenuVisible] = useState(false)
   const [titleStr, setTitleStr] = useState<string>(() => {
     const optionalSavedStr: string | null = localStorage.getItem(TITLE_KEY)
     return optionalSavedStr || "ChunkyList"
@@ -49,19 +42,6 @@ function App(): JSX.Element {
     localStorage.setItem(ACTIVE_TODOS_KEY, JSON.stringify(activeTodosArr))
     localStorage.setItem(ARCHIVED_TODOS_KEY, JSON.stringify(archivedTodosArr))
   }, [titleStr, activeTodosArr, archivedTodosArr])
-
-  // Add click handler to close menu when clicking outside
-  useEffect(() => {
-    const handleClickOutside = (): void => {
-      if (isMenuVisible) {
-        setIsMenuVisible(false)
-      }
-    }
-    document.addEventListener("click", handleClickOutside)
-    return () => {
-      document.removeEventListener("click", handleClickOutside)
-    }
-  }, [isMenuVisible])
 
   const addTodo = (): void => {
     if (newTodoStr.trim() === "") return
@@ -130,45 +110,14 @@ function App(): JSX.Element {
   return (
     <div className="container">
       {(activeTodosArr.length > 0 || archivedTodosArr.length > 0) && (
-        <div
-          className={`kebab-menu-wrapper ${isMenuVisible ? "menu-active" : ""}`}
-        >
-          <FontAwesomeIcon
-            icon={faEllipsisH}
-            className="kebab-icon"
-            onClick={(e) => {
-              e.stopPropagation()
-              setIsMenuVisible(!isMenuVisible)
-            }}
-          />
-          <div className="kebab-popover">
-            {activeTodosArr.filter((todo) => todo.isCompleted).length > 0 && (
-              <div
-                className="kebab-menu-item archive-done-item"
-                onClick={archiveDone}
-              >
-                <FontAwesomeIcon icon={faArchive} /> Archive Done
-              </div>
-            )}
-            {archivedTodosArr.length > 0 && (
-              <div
-                className="kebab-menu-item show-archive-item"
-                onClick={() => setIsArchiveVisible(!isArchiveVisible)}
-              >
-                <FontAwesomeIcon icon={faEye} />{" "}
-                {isArchiveVisible ? "Hide Archive" : "Show Archive"}
-              </div>
-            )}
-            {(activeTodosArr.length > 0 || archivedTodosArr.length > 0) && (
-              <div
-                className="kebab-menu-item clear-all-item"
-                onClick={clearAll}
-              >
-                <FontAwesomeIcon icon={faTrash} /> Clear All
-              </div>
-            )}
-          </div>
-        </div>
+        <ActionsMenu
+          hasCompletedTodos={activeTodosArr.some((todo) => todo.isCompleted)}
+          hasArchivedTodos={archivedTodosArr.length > 0}
+          isArchiveVisible={isArchiveVisible}
+          onArchiveDone={archiveDone}
+          onToggleArchive={() => setIsArchiveVisible(!isArchiveVisible)}
+          onClearAll={clearAll}
+        />
       )}
       <div className="title-container">
         <h1>

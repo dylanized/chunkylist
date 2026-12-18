@@ -13,6 +13,15 @@ export interface ArchivedTodosProps {
   todosArr: Todo[]
 }
 
+export interface ActionsMenuProps {
+  hasCompletedTodos: boolean
+  hasArchivedTodos: boolean
+  isArchiveVisible: boolean
+  onArchiveDone: () => void
+  onToggleArchive: () => void
+  onClearAll: () => void
+}
+
 export interface Todo {
   id: number
   textStr: string
