@@ -1,0 +1,200 @@
+import { test, expect, type Locator, type Page } from "@playwright/test"
+
+// The app keeps its list in localstorage, so every test starts from a clean one
+// and only ever sees what it adds itself.
+const startEmpty = async (page: Page): Promise<void> => {
+  await page.addInitScript(() => {
+    // A flag rather than a plain clear: an init script runs on every navigation,
+    // so a bare clear would also wipe the list a reload is meant to keep.
+    if (sessionStorage.getItem("e2e-started") === null) {
+      localStorage.clear()
+      sessionStorage.setItem("e2e-started", "1")
+    }
+  })
+  await page.goto("/")
+}
+
+const addTodo = async (page: Page, text: string): Promise<void> => {
+  await page.getByPlaceholder("Add a new task").fill(text)
+  await page.getByRole("button", { name: "Add" }).click()
+}
+
+const todoItems = (page: Page): Locator =>
+  page.locator(".todo-list:not(.completed-list) li")
+
+const openMenu = async (page: Page): Promise<void> => {
+  await page.locator(".kebab-menu-wrapper").hover()
+  await expect(page.locator(".kebab-popover")).toBeVisible()
+}
+
+test.describe("the list", () => {
+  test("starts empty, with nothing to act on", async ({ page }) => {
+    await startEmpty(page)
+
+    await expect(todoItems(page)).toHaveCount(0)
+    await expect(page.getByPlaceholder("Add a new task")).toBeVisible()
+    await expect(page.locator("h1 span")).toHaveText("ChunkyList")
+  })
+
+  test("adds a todo with the button and with Enter", async ({ page }) => {
+    await startEmpty(page)
+
+    await addTodo(page, "Buy milk")
+    await page.getByPlaceholder("Add a new task").fill("Walk the dog")
+    await page.getByPlaceholder("Add a new task").press("Enter")
+
+    await expect(todoItems(page)).toHaveText(["Buy milk", "Walk the dog"])
+    // The box empties itself after each add
+    await expect(page.getByPlaceholder("Add a new task")).toHaveValue("")
+  })
+
+  test("ignores an empty or blank todo", async ({ page }) => {
+    await startEmpty(page)
+
+    await page.getByRole("button", { name: "Add" }).click()
+    await page.getByPlaceholder("Add a new task").fill("   ")
+    await page.getByRole("button", { name: "Add" }).click()
+
+    await expect(todoItems(page)).toHaveCount(0)
+  })
+
+  test("marks a todo complete and back", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    await page.getByRole("button", { name: "Mark as complete" }).click()
+    await expect(todoItems(page).first()).toHaveClass(/completed/)
+
+    await page.getByRole("button", { name: "Mark as incomplete" }).click()
+    await expect(todoItems(page).first()).not.toHaveClass(/completed/)
+  })
+
+  test("deletes a todo", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+    await addTodo(page, "Walk the dog")
+
+    await todoItems(page).first().getByTitle("Delete todo").click()
+
+    await expect(todoItems(page)).toHaveText(["Walk the dog"])
+  })
+
+  test("stars a todo", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    await todoItems(page).first().getByTitle("Select todo").click()
+
+    await expect(todoItems(page).first()).toHaveClass(/selected/)
+  })
+
+  test("renames a todo", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    const text = todoItems(page).first().locator(".todo-text span")
+    await text.click()
+    await text.fill("Buy oat milk")
+    await text.press("Enter")
+
+    await expect(todoItems(page).first()).toContainText("Buy oat milk")
+  })
+
+  test("keeps the list across a reload", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+    await todoItems(page).first().getByTitle("Select todo").click()
+
+    await page.reload()
+
+    await expect(todoItems(page)).toHaveText(["Buy milk"])
+    await expect(todoItems(page).first()).toHaveClass(/selected/)
+  })
+
+  test("renames the list and keeps the new title", async ({ page }) => {
+    await startEmpty(page)
+
+    const title = page.locator("h1 span")
+    await title.click()
+    await title.fill("Groceries")
+    await title.press("Enter")
+    await page.reload()
+
+    await expect(page.locator("h1 span")).toHaveText("Groceries")
+  })
+})
+
+test.describe("the actions menu", () => {
+  test("stays shut until the icon is hovered", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    await expect(page.locator(".kebab-popover")).toBeHidden()
+
+    await openMenu(page)
+    await expect(page.getByText("Clear All")).toBeVisible()
+  })
+
+  test("archives the completed todos and can show them again", async ({
+    page,
+  }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+    await addTodo(page, "Walk the dog")
+    await todoItems(page)
+      .first()
+      .getByRole("button", { name: "Mark as complete" })
+      .click()
+
+    await openMenu(page)
+    await page.getByText("Archive Done").click()
+
+    // Only the unfinished todo is left in the list
+    await expect(todoItems(page)).toHaveText(["Walk the dog"])
+
+    await openMenu(page)
+    await page.getByText("Show Archive").click()
+    await expect(page.locator(".completed-list li")).toHaveText(["Buy milk"])
+
+    await openMenu(page)
+    await page.getByText("Hide Archive").click()
+    await expect(page.locator(".completed-list")).toHaveCount(0)
+  })
+
+  test("clears every todo", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+    await addTodo(page, "Walk the dog")
+
+    await openMenu(page)
+    await page.getByText("Clear All").click()
+
+    await expect(todoItems(page)).toHaveCount(0)
+  })
+})
+
+test.describe("a phone", () => {
+  test.use({ viewport: { width: 400, height: 800 } })
+
+  test("keeps the todo row a single line tall", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    // The row is fixed at 45px below 480px; the icons must fit inside it
+    const box = await todoItems(page).first().boundingBox()
+    expect(box?.height).toBe(45)
+  })
+
+  test("keeps the menu on screen", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+    await openMenu(page)
+
+    const popover = await page.locator(".kebab-popover").boundingBox()
+    // Written out so a null box fails the assertion rather than the next line
+    const x: number = popover?.x ?? -1
+    const width: number = popover?.width ?? Number.POSITIVE_INFINITY
+    expect(x).toBeGreaterThanOrEqual(0)
+    expect(x + width).toBeLessThanOrEqual(400)
+  })
+})
