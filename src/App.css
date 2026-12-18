@@ -681,8 +681,6 @@ h1 .title-icon {
   background: var(--color-bg-white);
   padding: 20px;
   border-radius: 12px;
-
-  /* box-shadow: 0 2px 8px var(--color-shadow-medium); */
 }
 
 .add-todo input {
@@ -693,10 +691,6 @@ h1 .title-icon {
   border-radius: 8px;
   transition: all 0.2s ease;
   background: var(--color-bg-light);
-}
-
-.add-todo input:hover {
-  /* transform: scale(1.02); */
 }
 
 .add-todo input::placeholder {
@@ -728,8 +722,6 @@ h1 .title-icon {
 
 .add-todo button:hover {
   background-color: var(--color-primary-light);
-
-  /* transform: scale(1.02); */
 }
 
 @media screen and (width <= 768px) {
@@ -760,30 +752,4 @@ h1 .title-icon {
     margin-top: 10px;
     box-shadow: 0 2px 8px var(--color-shadow-light);
   }
-}
-
-/* ==========================================================================
-   Unused
-   ========================================================================== */
-
-.actions {
-  text-align: center;
-  margin-top: 20px;
-  color: var(--color-text-medium);
-  font-size: 0.9em;
-  margin-bottom: 30px;
-}
-
-.actions .action-link {
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.actions .action-link:hover {
-  color: var(--color-text-dark);
-}
-
-.actions .separator {
-  color: var(--color-text-lighter);
-  user-select: none;
 }
