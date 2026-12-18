@@ -9,6 +9,6 @@ export default {
     "value-keyword-case": ["lower", { camelCaseSvgKeywords: true }],
     // Comments above a declaration stay attached to the declaration they
     // explain; one that opens a group keeps its blank line
-    "declaration-empty-line-before": null,
+    "declaration-empty-line-before": "never",
   },
 }
