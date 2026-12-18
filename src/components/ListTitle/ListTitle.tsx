@@ -1,8 +1,11 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faSquareCheck } from "@fortawesome/free-solid-svg-icons"
-import { ListTitleProps } from "../../chunky-types"
+import type { ListTitleProps } from "../../chunky-types"
 
-export function ListTitle({ titleStr, onTitleChange }: ListTitleProps) {
+export function ListTitle({
+  titleStr,
+  onTitleChange,
+}: ListTitleProps): React.JSX.Element {
   return (
     <div className="title-container">
       <h1>
@@ -10,7 +13,9 @@ export function ListTitle({ titleStr, onTitleChange }: ListTitleProps) {
           contentEditable
           suppressContentEditableWarning={true}
           spellCheck={false}
-          onBlur={(e) => onTitleChange(e.currentTarget.textContent || "")}
+          onBlur={(e) => {
+            onTitleChange(e.currentTarget.textContent ?? "")
+          }}
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault()

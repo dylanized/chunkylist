@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import { ActionsMenu } from "./ActionsMenu"
-import { ActionsMenuProps } from "../../chunky-types"
+import type { ActionsMenuProps } from "../../chunky-types"
 
 describe("ActionsMenu", () => {
   const mockProps: ActionsMenuProps = {
@@ -90,12 +90,8 @@ describe("ActionsMenu", () => {
   it("renders no menu-active state, so only hover can open it", () => {
     render(<ActionsMenu {...mockProps} />)
 
-    const wrapper: HTMLElement = document.querySelector(
-      ".kebab-menu-wrapper",
-    ) as HTMLElement
-    const icon: HTMLElement = document.querySelector(
-      ".kebab-icon",
-    ) as HTMLElement
+    const wrapper: HTMLElement = document.querySelector(".kebab-menu-wrapper")!
+    const icon: HTMLElement = document.querySelector(".kebab-icon")!
 
     expect(wrapper).not.toHaveClass("menu-active")
 

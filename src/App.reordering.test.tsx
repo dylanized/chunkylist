@@ -1,7 +1,7 @@
 import { render, screen, waitFor, act } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import App from "./App"
-import { Todo } from "./chunky-types"
+import type { Todo } from "./chunky-types"
 
 // Create mock types for testing
 interface MockDragEndEvent {
@@ -102,7 +102,7 @@ describe("App - Todo Reordering", () => {
     })
 
     // Simulate reordering: Move the first todo to the end
-    await act(async () => {
+    act(() => {
       const mockDragEndEvent: MockDragEndEvent = {
         active: { id: 1 },
         over: { id: 3 },
@@ -155,7 +155,7 @@ describe("App - Todo Reordering", () => {
     })
 
     // Simulate reordering: Move the second todo to the beginning
-    await act(async () => {
+    act(() => {
       const mockDragEndEvent: MockDragEndEvent = {
         active: { id: 2 },
         over: { id: 1 },
@@ -219,7 +219,7 @@ describe("App - Todo Reordering", () => {
     })
 
     // First reordering: Move Task 1 to position 3
-    await act(async () => {
+    act(() => {
       const mockDragEndEvent: MockDragEndEvent = {
         active: { id: 1 },
         over: { id: 3 },
@@ -244,7 +244,7 @@ describe("App - Todo Reordering", () => {
     })
 
     // Second reordering: Move Task 5 to the beginning
-    await act(async () => {
+    act(() => {
       const mockDragEndEvent: MockDragEndEvent = {
         active: { id: 5 },
         over: { id: 2 },

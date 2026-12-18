@@ -1,10 +1,11 @@
-import { useState, ChangeEvent } from "react"
-import { Todo } from "../../chunky-types"
+import { useState, type ChangeEvent } from "react"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faPlus } from "@fortawesome/free-solid-svg-icons"
-import { AddTodoProps } from "../../chunky-types"
+import type { AddTodoProps, Todo } from "../../chunky-types"
 
-export function AddTodo({ setActiveTodosArr }: AddTodoProps) {
+export function AddTodo({
+  setActiveTodosArr,
+}: AddTodoProps): React.JSX.Element {
   const [newTodoStr, setNewTodoStr] = useState("")
 
   const addTodo = (): void => {
@@ -30,9 +31,9 @@ export function AddTodo({ setActiveTodosArr }: AddTodoProps) {
       <input
         type="text"
         value={newTodoStr}
-        onChange={(e: ChangeEvent<HTMLInputElement>) =>
+        onChange={(e: ChangeEvent<HTMLInputElement>) => {
           setNewTodoStr(e.target.value)
-        }
+        }}
         placeholder="Add a new task"
         onKeyDown={(e) => {
           // Enter submits; preventDefault stops any form or default submit path

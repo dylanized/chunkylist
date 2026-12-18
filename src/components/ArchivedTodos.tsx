@@ -1,8 +1,10 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import { faCircleCheck } from "@fortawesome/free-regular-svg-icons"
-import { ArchivedTodosProps as ArchivedTodosProps } from "../chunky-types"
+import type { ArchivedTodosProps as ArchivedTodosProps } from "../chunky-types"
 
-export function ArchivedTodos({ todosArr }: ArchivedTodosProps) {
+export function ArchivedTodos({
+  todosArr,
+}: ArchivedTodosProps): React.JSX.Element {
   return (
     <div className="completed-section">
       <ul className="todo-list completed-list">
