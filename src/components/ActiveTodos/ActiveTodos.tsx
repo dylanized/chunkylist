@@ -9,7 +9,7 @@ import {
   faGripVertical,
   faStar as faStarSolid,
 } from "@fortawesome/free-solid-svg-icons"
-import type { ActiveTodosProps, Todo } from "../chunky-types"
+import type { ActiveTodosProps, Todo } from "../../chunky-types"
 import { DndContext, closestCenter } from "@dnd-kit/core"
 import {
   SortableContext,
