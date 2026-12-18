@@ -1,54 +1,58 @@
 :root {
   /* Primary colors */
-  --color-primary: #4CAF50;
+  --color-primary: #4caf50;
   --color-primary-light: #45a049;
-  
+
   /* Text colors */
   --color-text-dark: #333333;
   --color-text-medium: #666666;
   --color-text-light: #888888;
   --color-text-lighter: #999999;
   --color-text-lightest: #cccccc;
-  
+
   /* UI colors */
   --color-border-light: #eeeeee;
   --color-border-medium: #dddddd;
   --color-border-silver: #c0c0c0;
-  
+
   /* Background colors */
   --color-bg-white: #ffffff;
   --color-bg-light: #fafafa;
   --color-bg-lighter: #f8f8f8;
-  
+
   /* Warning/notification colors */
   --color-warning: #ff9800;
   --color-warning-light: #fff7e6;
   --color-warning-lighter: #fff3e0;
-  
+
   /* Action colors */
   --color-delete: #ff4444;
   --color-delete-dark: #cc0000;
-  
+
   /* Star colors */
-  --color-star: #F0C14B;
-  --color-star-dark: #DAA520;
-  
+  --color-star: #f0c14b;
+  --color-star-dark: #daa520;
+
   /* Menu action colors */
   --color-archive: #9c27b0;
   --color-show-archive: #2196f3;
-  
+
   /* Shadow colors */
   --color-shadow-light: rgb(0 0 0 / 5%);
   --color-shadow-medium: rgb(0 0 0 / 10%);
   --color-shadow-dark: rgb(0 0 0 / 15%);
   --color-shadow-silver: rgb(192 192 192 / 80%);
-  
+
   /* Hover/focus colors */
   --color-hover-light: rgb(0 0 0 / 3%);
-  
+
   /* Layout dimensions */
   --desktop-width: 500px;
 }
+
+/* ==========================================================================
+   Page
+   ========================================================================== */
 
 body {
   background-color: #ffffff;
@@ -62,6 +66,160 @@ body {
   flex-direction: column;
   align-items: center;
 }
+
+@media screen and (width <= 768px) {
+  .container {
+    padding: 10px 10px 15px;
+    max-width: 100%;
+  }
+}
+
+@media screen and (width >= 481px) and (width <= 768px) {
+  .container {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+@media screen and (width <= 480px) {
+  .container {
+    /* The 768px rule sets max-width: 100%, which lets the container shrink
+         below the screen. Keep it full width so the list uses the whole screen. */
+    width: 100%;
+    padding: 5px 2px 10px;
+  }
+}
+
+/* ==========================================================================
+   Actions Menu
+   ========================================================================== */
+
+.kebab-icon-container {
+  display: block;
+}
+
+.kebab-menu-wrapper {
+  position: fixed;
+  top: 10px;
+  right: 20px;
+
+  /* Sits above the page content so the open menu is the top layer */
+  z-index: 100;
+}
+
+.kebab-icon {
+  color: var(--color-text-lightest);
+  font-size: 1.5em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.kebab-menu-wrapper:hover .kebab-icon {
+  color: var(--color-text-medium);
+}
+
+.kebab-popover {
+  position: absolute;
+
+  /* Tuck the card right under the icon: no dead space to cross on the way in */
+  top: calc(100% - 2px);
+  right: 0;
+  left: auto;
+  transform: translateY(-4px);
+
+  /* Same background as a featured (starred) todo item */
+  background-color: var(--color-warning-light);
+  border-radius: 12px;
+
+  /* Two layers: a soft lift, plus a hairline that reads on the cream */
+  box-shadow:
+    0 10px 24px rgb(0 0 0 / 12%),
+    0 1px 3px rgb(0 0 0 / 8%);
+  border: 1px solid rgb(255 152 0 / 28%);
+  padding: 6px;
+  min-width: 176px;
+  z-index: 100;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease,
+    visibility 0.18s ease;
+}
+
+.kebab-menu-wrapper:hover .kebab-popover {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+}
+
+.kebab-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--color-text-medium);
+  font-size: 0.85em;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.kebab-menu-item + .kebab-menu-item {
+  margin-top: 2px;
+}
+
+.kebab-menu-item:hover {
+  background-color: var(--color-warning-lighter);
+  color: var(--color-text-dark);
+}
+
+.kebab-menu-item svg {
+  width: 14px;
+  flex-shrink: 0;
+  color: var(--color-text-lighter);
+  transition: color 0.15s ease;
+}
+
+.kebab-menu-item:hover svg {
+  color: var(--color-text-medium);
+}
+
+.archive-done-item:hover svg {
+  color: var(--color-archive) !important; /* Purple */
+}
+
+.show-archive-item:hover svg {
+  color: var(--color-show-archive) !important; /* Blue */
+}
+
+.clear-all-item:hover svg {
+  color: var(--color-delete) !important; /* Red */
+}
+
+@media screen and (width <= 480px) {
+  .kebab-popover {
+    min-width: 200px;
+
+    /* Line the menu up under the icon; keep it on screen */
+    right: 0;
+    left: auto;
+    max-width: calc(100vw - 24px);
+    transform: translateY(-4px);
+  }
+
+  .kebab-menu-wrapper:hover .kebab-popover {
+    transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   List Title
+   ========================================================================== */
 
 .title-container {
   display: flex;
@@ -137,65 +295,42 @@ h1 .title-icon {
   opacity: 1;
 }
 
-.add-todo {
-  display: flex;
-  gap: 15px;
-  margin-top: 25px;
-  width: 100%;
-  max-width: var(--desktop-width);
-  background: var(--color-bg-white);
-  padding: 20px;
-  border-radius: 12px;
-
-  /* box-shadow: 0 2px 8px var(--color-shadow-medium); */
-}
-
-.add-todo input {
-  flex: 1;
-  padding: 15px 20px;
-  font-size: 17px;
-  border: 2px solid var(--color-border-light);
-  border-radius: 8px;
-  transition: all 0.2s ease;
-  background: var(--color-bg-light);
-}
-
-.add-todo input:hover {
-  /* transform: scale(1.02); */
-}
-
-.add-todo input::placeholder {
-  color: var(--color-text-lighter);
-}
-
-.add-todo input:focus {
-  outline: none;
-  border-color: var(--color-primary);
-}
-
-.add-todo button {
-  padding: 15px 25px;
-  background-color: var(--color-primary);
-  color: var(--color-bg-white);
-  border: none;
-  border-radius: 8px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.todo-text span {
+  display: block;
   font-weight: bold;
-  font-size: 17px;
-  transition: all 0.2s ease;
-  min-width: 120px;
-  justify-content: center;
   outline: none;
+  min-height: 1.2em;
+  text-align: left;
 }
 
-.add-todo button:hover {
-  background-color: var(--color-primary-light);
-
-  /* transform: scale(1.02); */
+.todo-text span:focus {
+  outline: none;
+  text-decoration: none;
 }
+
+@media screen and (width <= 768px) {
+  h1 {
+    font-size: 2.5em;
+    padding-left: 25px;
+    margin-bottom: 20px;
+  }
+
+  .title-kebab {
+    margin-left: 5px;
+  }
+}
+
+@media screen and (width <= 480px) {
+  h1 {
+    font-size: 2em;
+    padding-left: 15px;
+    margin-bottom: 15px;
+  }
+}
+
+/* ==========================================================================
+   Todo List
+   ========================================================================== */
 
 .todo-list {
   list-style: none;
@@ -233,19 +368,6 @@ h1 .title-icon {
   padding: 10px 0;
   cursor: text;
   text-align: left;
-}
-
-.todo-text span {
-  display: block;
-  font-weight: bold;
-  outline: none;
-  min-height: 1.2em;
-  text-align: left;
-}
-
-.todo-text span:focus {
-  outline: none;
-  text-decoration: none;
 }
 
 .todo-list li:hover {
@@ -298,7 +420,9 @@ h1 .title-icon {
   cursor: grab;
   color: var(--color-text-medium);
   opacity: 0;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease;
   user-select: none;
 }
 
@@ -329,7 +453,9 @@ h1 .title-icon {
   border: none;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease;
   font-size: 0.8em;
   outline: none;
 }
@@ -412,7 +538,9 @@ h1 .title-icon {
   border: none;
   cursor: pointer;
   opacity: 0;
-  transition: opacity 0.2s ease, color 0.2s ease;
+  transition:
+    opacity 0.2s ease,
+    color 0.2s ease;
 }
 
 .star-btn:focus {
@@ -450,135 +578,6 @@ h1 .title-icon {
   outline: none;
 }
 
-
-.actions {
-  text-align: center;
-  margin-top: 20px;
-  color: var(--color-text-medium);
-  font-size: 0.9em;
-  margin-bottom: 30px;
-}
-
-.actions .action-link {
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.actions .action-link:hover {
-  color: var(--color-text-dark);
-}
-
-.actions .separator {
-  color: var(--color-text-lighter);
-  user-select: none;
-}
-
-.kebab-icon-container {
-  display: block;
-}
-
-.kebab-menu-wrapper {
-  position: fixed;
-  top: 10px;
-  right: 20px;
-
-  /* Sits above the page content so the open menu is the top layer */
-  z-index: 100;
-}
-
-.kebab-icon {
-  color: var(--color-text-lightest);
-  font-size: 1.5em;
-  cursor: pointer;
-  transition: color 0.2s ease;
-}
-
-.kebab-menu-wrapper:hover .kebab-icon {
-  color: var(--color-text-medium);
-}
-
-.kebab-popover {
-  position: absolute;
-
-  /* Tuck the card right under the icon: no dead space to cross on the way in */
-  top: calc(100% - 2px);
-  right: 0;
-  left: auto;
-  transform: translateY(-4px);
-
-  /* Same background as a featured (starred) todo item */
-  background-color: var(--color-warning-light);
-  border-radius: 12px;
-
-  /* Two layers: a soft lift, plus a hairline that reads on the cream */
-  box-shadow: 0 10px 24px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 8%);
-  border: 1px solid rgb(255 152 0 / 28%);
-  padding: 6px;
-  min-width: 176px;
-  z-index: 100;
-  opacity: 0;
-  visibility: hidden;
-  transition:
-    opacity 0.18s ease,
-    transform 0.18s ease,
-    visibility 0.18s ease;
-}
-
-/* Shown only while the icon is hovered: no click-to-pin */
-.kebab-menu-wrapper:hover .kebab-popover {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-}
-
-.kebab-menu-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 10px;
-  border-radius: 8px;
-  cursor: pointer;
-  color: var(--color-text-medium);
-  font-size: 0.85em;
-  font-weight: 500;
-  white-space: nowrap;
-  transition:
-    background-color 0.15s ease,
-    color 0.15s ease;
-}
-
-.kebab-menu-item + .kebab-menu-item {
-  margin-top: 2px;
-}
-
-.kebab-menu-item:hover {
-  background-color: var(--color-warning-lighter);
-  color: var(--color-text-dark);
-}
-
-.kebab-menu-item svg {
-  width: 14px;
-  flex-shrink: 0;
-  color: var(--color-text-lighter);
-  transition: color 0.15s ease;
-}
-
-.kebab-menu-item:hover svg {
-  color: var(--color-text-medium);
-}
-
-.archive-done-item:hover svg {
-  color: var(--color-archive) !important; /* Purple */
-}
-
-.show-archive-item:hover svg {
-  color: var(--color-show-archive) !important; /* Blue */
-}
-
-.clear-all-item:hover svg {
-  color: var(--color-delete) !important; /* Red */
-}
-
 .completed-section {
   width: 100%;
   max-width: var(--desktop-width);
@@ -602,43 +601,7 @@ h1 .title-icon {
   color: var(--color-primary);
 }
 
-/* Mobile Responsiveness */
 @media screen and (width <= 768px) {
-  .container {
-    padding: 10px 10px 15px;
-    max-width: 100%;
-  }
-
-  h1 {
-    font-size: 2.5em;
-    padding-left: 25px;
-    margin-bottom: 20px;
-  }
-
-  .title-kebab {
-    margin-left: 5px;
-  }
-
-  .add-todo {
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
-    padding: 15px;
-    margin-top: 15px;
-  }
-
-  .add-todo input {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 15px;
-  }
-
-  .add-todo button {
-    width: 100%;
-    box-sizing: border-box;
-    padding: 12px 15px;
-  }
-
   .todo-list li {
     flex-wrap: wrap;
   }
@@ -653,20 +616,12 @@ h1 .title-icon {
   }
 }
 
-/* Between 481px and 768px the 100% max-width leaves the list 10px short of the
-   screen and capped at 500px; let it use the full width there. */
 @media screen and (width >= 481px) and (width <= 768px) {
-  .container {
-    padding-left: 0;
-    padding-right: 0;
-  }
-
   .todo-list,
   .add-todo {
     max-width: calc(100vw - 4px);
   }
 
-  /* Tighter icon cluster, as on phones, without shrinking the row */
   .todo-list li .item-actions {
     gap: 4px;
     padding: 6px;
@@ -682,39 +637,6 @@ h1 .title-icon {
 }
 
 @media screen and (width <= 480px) {
-  .container {
-    /* The 768px rule sets max-width: 100%, which lets the container shrink
-       below the screen. Keep it full width so the list uses the whole screen. */
-    width: 100%;
-    padding: 5px 2px 10px;
-  }
-
-  h1 {
-    font-size: 2em;
-    padding-left: 15px;
-    margin-bottom: 15px;
-  }
-
-  .add-todo {
-    padding: 12px;
-    margin-top: 10px;
-    box-shadow: 0 2px 8px var(--color-shadow-light);
-  }
-
-  .kebab-popover {
-    min-width: 200px;
-
-    /* Line the menu up under the icon; keep it on screen */
-    right: 0;
-    left: auto;
-    max-width: calc(100vw - 24px);
-    transform: translateY(-4px);
-  }
-
-  .kebab-menu-wrapper:hover .kebab-popover {
-    transform: translateY(0);
-  }
-
   .todo-list li .item-actions {
     justify-content: flex-end;
     gap: 2px;
@@ -744,4 +666,124 @@ h1 .title-icon {
   .item-actions {
     padding: 8px;
   }
+}
+
+/* ==========================================================================
+   Add Todo
+   ========================================================================== */
+
+.add-todo {
+  display: flex;
+  gap: 15px;
+  margin-top: 25px;
+  width: 100%;
+  max-width: var(--desktop-width);
+  background: var(--color-bg-white);
+  padding: 20px;
+  border-radius: 12px;
+
+  /* box-shadow: 0 2px 8px var(--color-shadow-medium); */
+}
+
+.add-todo input {
+  flex: 1;
+  padding: 15px 20px;
+  font-size: 17px;
+  border: 2px solid var(--color-border-light);
+  border-radius: 8px;
+  transition: all 0.2s ease;
+  background: var(--color-bg-light);
+}
+
+.add-todo input:hover {
+  /* transform: scale(1.02); */
+}
+
+.add-todo input::placeholder {
+  color: var(--color-text-lighter);
+}
+
+.add-todo input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+}
+
+.add-todo button {
+  padding: 15px 25px;
+  background-color: var(--color-primary);
+  color: var(--color-bg-white);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: bold;
+  font-size: 17px;
+  transition: all 0.2s ease;
+  min-width: 120px;
+  justify-content: center;
+  outline: none;
+}
+
+.add-todo button:hover {
+  background-color: var(--color-primary-light);
+
+  /* transform: scale(1.02); */
+}
+
+@media screen and (width <= 768px) {
+  .add-todo {
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+    padding: 15px;
+    margin-top: 15px;
+  }
+
+  .add-todo input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 15px;
+  }
+
+  .add-todo button {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 15px;
+  }
+}
+
+@media screen and (width <= 480px) {
+  .add-todo {
+    padding: 12px;
+    margin-top: 10px;
+    box-shadow: 0 2px 8px var(--color-shadow-light);
+  }
+}
+
+/* ==========================================================================
+   Unused
+   ========================================================================== */
+
+.actions {
+  text-align: center;
+  margin-top: 20px;
+  color: var(--color-text-medium);
+  font-size: 0.9em;
+  margin-bottom: 30px;
+}
+
+.actions .action-link {
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.actions .action-link:hover {
+  color: var(--color-text-dark);
+}
+
+.actions .separator {
+  color: var(--color-text-lighter);
+  user-select: none;
 }
