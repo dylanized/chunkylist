@@ -13,6 +13,11 @@ export interface ArchivedTodosProps {
   todosArr: Todo[]
 }
 
+export interface ListTitleProps {
+  titleStr: string
+  onTitleChange: (titleStr: string) => void
+}
+
 export interface ActionsMenuProps {
   hasTodos: boolean
   hasCompletedTodos: boolean

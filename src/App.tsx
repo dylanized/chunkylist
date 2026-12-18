@@ -1,9 +1,10 @@
 import { useState, useEffect, ChangeEvent, KeyboardEvent } from "react"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faPlus, faSquareCheck } from "@fortawesome/free-solid-svg-icons"
+import { faPlus } from "@fortawesome/free-solid-svg-icons"
 import { ActionsMenu } from "./components/ActionsMenu/ActionsMenu"
 import { ActiveTodos } from "./components/ActiveTodos"
 import { ArchivedTodos } from "./components/ArchivedTodos"
+import { ListTitle } from "./components/ListTitle/ListTitle"
 import { Todo } from "./chunky-types"
 import "./App.css"
 
@@ -118,25 +119,7 @@ function App(): JSX.Element {
         onToggleArchive={() => setIsArchiveVisible(!isArchiveVisible)}
         onClearAll={clearAll}
       />
-      <div className="title-container">
-        <h1>
-          <span
-            contentEditable
-            suppressContentEditableWarning={true}
-            spellCheck={false}
-            onBlur={(e) => setTitleStr(e.currentTarget.textContent || "")}
-            onKeyDown={(e) => {
-              if (e.key === "Enter") {
-                e.preventDefault()
-                e.currentTarget.blur()
-              }
-            }}
-          >
-            {titleStr}
-          </span>
-          <FontAwesomeIcon icon={faSquareCheck} className="title-icon" />
-        </h1>
-      </div>
+      <ListTitle titleStr={titleStr} onTitleChange={setTitleStr} />
 
       <ActiveTodos
         todosArr={activeTodosArr}
