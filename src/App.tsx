@@ -109,16 +109,14 @@ function App(): JSX.Element {
 
   return (
     <div className="container">
-      {(activeTodosArr.length > 0 || archivedTodosArr.length > 0) && (
-        <ActionsMenu
-          hasCompletedTodos={activeTodosArr.some((todo) => todo.isCompleted)}
-          hasArchivedTodos={archivedTodosArr.length > 0}
-          isArchiveVisible={isArchiveVisible}
-          onArchiveDone={archiveDone}
-          onToggleArchive={() => setIsArchiveVisible(!isArchiveVisible)}
-          onClearAll={clearAll}
-        />
-      )}
+      <ActionsMenu
+        hasCompletedTodos={activeTodosArr.some((todo) => todo.isCompleted)}
+        hasArchivedTodos={archivedTodosArr.length > 0}
+        isArchiveVisible={isArchiveVisible}
+        onArchiveDone={archiveDone}
+        onToggleArchive={() => setIsArchiveVisible(!isArchiveVisible)}
+        onClearAll={clearAll}
+      />
       <div className="title-container">
         <h1>
           <span

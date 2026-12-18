@@ -28,7 +28,10 @@ export function ActionsMenu({
           setIsMenuVisible(!isMenuVisible)
         }}
       />
-      <div className="kebab-popover">
+      <div
+        className="kebab-popover"
+        hidden={!hasCompletedTodos && !hasArchivedTodos}
+      >
         {hasCompletedTodos && (
           <div
             className="kebab-menu-item archive-done-item"
