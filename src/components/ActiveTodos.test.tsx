@@ -2,7 +2,7 @@ import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import { ActiveTodos } from "./ActiveTodos"
 import { arrayMove } from "@dnd-kit/sortable"
-import { Todo } from "../chunky-types"
+import type { Todo } from "../chunky-types"
 
 // Create mock types for testing
 interface MockDragEndEvent {

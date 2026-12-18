@@ -5,7 +5,7 @@ import {
   faEye,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons"
-import { ActionsMenuProps } from "../../chunky-types"
+import type { ActionsMenuProps } from "../../chunky-types"
 
 export function ActionsMenu({
   hasTodos,
@@ -15,7 +15,7 @@ export function ActionsMenu({
   onArchiveDone,
   onToggleArchive,
   onClearAll,
-}: ActionsMenuProps) {
+}: ActionsMenuProps): React.JSX.Element {
   return (
     <div className="kebab-menu-wrapper">
       <FontAwesomeIcon icon={faEllipsisH} className="kebab-icon" />

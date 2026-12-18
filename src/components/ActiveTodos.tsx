@@ -9,7 +9,7 @@ import {
   faGripVertical,
   faStar as faStarSolid,
 } from "@fortawesome/free-solid-svg-icons"
-import { ActiveTodosProps, Todo } from "../chunky-types"
+import type { ActiveTodosProps, Todo } from "../chunky-types"
 import { DndContext, closestCenter } from "@dnd-kit/core"
 import {
   SortableContext,
@@ -38,8 +38,14 @@ const updateTodo = (
   )
 }
 
-export function ActiveTodos({ todosArr, setActiveTodosArr }: ActiveTodosProps) {
-  const handleDragEnd = (activeId: number, overId: number | undefined) => {
+export function ActiveTodos({
+  todosArr,
+  setActiveTodosArr,
+}: ActiveTodosProps): React.JSX.Element {
+  const handleDragEnd = (
+    activeId: number,
+    overId: number | undefined,
+  ): void => {
     if (overId === undefined || activeId === overId) return
 
     setActiveTodosArr((currentTodosArr: Todo[]) => {
@@ -81,7 +87,10 @@ export function ActiveTodos({ todosArr, setActiveTodosArr }: ActiveTodosProps) {
   )
 }
 
-function SortableTodoItem({ todo, setActiveTodosArr }: SortableTodoItemProps) {
+function SortableTodoItem({
+  todo,
+  setActiveTodosArr,
+}: SortableTodoItemProps): React.JSX.Element {
   const {
     attributes,
     listeners,
@@ -132,7 +141,7 @@ function SortableTodoItem({ todo, setActiveTodosArr }: SortableTodoItemProps) {
           suppressContentEditableWarning={true}
           spellCheck={false}
           onBlur={(e) => {
-            const newText = e.currentTarget.textContent || ""
+            const newText = e.currentTarget.textContent ?? ""
             if (newText.trim() !== "" && newText !== todo.textStr) {
               updateTodo(setActiveTodosArr, todo.id, { textStr: newText })
             } else {
@@ -166,11 +175,11 @@ function SortableTodoItem({ todo, setActiveTodosArr }: SortableTodoItemProps) {
         </button>
         <button
           className="delete-btn"
-          onClick={() =>
+          onClick={() => {
             setActiveTodosArr((currentTodosArr: Todo[]) =>
               currentTodosArr.filter((item) => item.id !== todo.id),
             )
-          }
+          }}
           title="Delete todo"
         >
           <FontAwesomeIcon icon={faTrash} />

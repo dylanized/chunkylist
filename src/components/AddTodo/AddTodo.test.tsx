@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import { AddTodo } from "./AddTodo"
-import { Todo } from "../../chunky-types"
+import type { Todo } from "../../chunky-types"
 
 describe("AddTodo", () => {
   let todosArr: Todo[]

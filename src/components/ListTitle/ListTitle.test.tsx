@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import { ListTitle } from "./ListTitle"
-import { ListTitleProps } from "../../chunky-types"
+import type { ListTitleProps } from "../../chunky-types"
 
 describe("ListTitle", () => {
   const mockProps: ListTitleProps = {

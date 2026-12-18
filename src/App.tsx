@@ -4,35 +4,35 @@ import { AddTodo } from "./components/AddTodo/AddTodo"
 import { ActiveTodos } from "./components/ActiveTodos"
 import { ArchivedTodos } from "./components/ArchivedTodos"
 import { ListTitle } from "./components/ListTitle/ListTitle"
-import { Todo } from "./chunky-types"
+import type { Todo } from "./chunky-types"
 import "./App.css"
 
 // Define constants for localstorage keys
-const ACTIVE_TODOS_KEY: string = "chunkylist-todos"
-const ARCHIVED_TODOS_KEY: string = "chunkylist-completed"
-const TITLE_KEY: string = "chunkylist-title"
+const ACTIVE_TODOS_KEY = "chunkylist-todos"
+const ARCHIVED_TODOS_KEY = "chunkylist-completed"
+const TITLE_KEY = "chunkylist-title"
 
 // Define the main App component
-function App(): JSX.Element {
+function App(): React.JSX.Element {
   // Remove selectedIds state as we'll use isSelected property on todo items
   const [isArchiveVisible, setIsArchiveVisible] = useState(false)
   const [titleStr, setTitleStr] = useState<string>(() => {
     const optionalSavedStr: string | null = localStorage.getItem(TITLE_KEY)
-    return optionalSavedStr || "ChunkyList"
+    return optionalSavedStr ?? "ChunkyList"
   })
 
   // Create reactive props for active todos, optionally using data from localstorage
   const [activeTodosArr, setActiveTodosArr] = useState<Todo[]>(() => {
     const optionalSavedStr: string | null =
       localStorage.getItem(ACTIVE_TODOS_KEY)
-    return optionalSavedStr ? JSON.parse(optionalSavedStr) : []
+    return optionalSavedStr ? (JSON.parse(optionalSavedStr) as Todo[]) : []
   })
 
   // Create reactive props for completed todos, optionally using data from localstorage
   const [archivedTodosArr, setArchivedTodosArr] = useState<Todo[]>(() => {
     const optionalSavedStr: string | null =
       localStorage.getItem(ARCHIVED_TODOS_KEY)
-    return optionalSavedStr ? JSON.parse(optionalSavedStr) : []
+    return optionalSavedStr ? (JSON.parse(optionalSavedStr) as Todo[]) : []
   })
 
   // When any values change, save them all to localstorage
@@ -67,7 +67,9 @@ function App(): JSX.Element {
         hasArchivedTodos={archivedTodosArr.length > 0}
         isArchiveVisible={isArchiveVisible}
         onArchiveDone={archiveDone}
-        onToggleArchive={() => setIsArchiveVisible(!isArchiveVisible)}
+        onToggleArchive={() => {
+          setIsArchiveVisible(!isArchiveVisible)
+        }}
         onClearAll={clearAll}
       />
       <ListTitle titleStr={titleStr} onTitleChange={setTitleStr} />
