@@ -1,0 +1,45 @@
+name: Validate
+
+# Runs the same check `yarn validate` runs locally: prettier, eslint, stylelint,
+# tsc and jest. Every push and every pull request, so a branch is checked before
+# it is merged rather than after.
+on:
+  push:
+  pull_request:
+
+# A new push to the same branch cancels the run it replaced: the old result no
+# longer describes the branch.
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: yarn validate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          # The version this project is developed on; package.json allows >= 20
+          node-version: 22
+
+      - name: Cache yarn's downloads
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/yarn
+          key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
+          restore-keys: yarn-${{ runner.os }}-
+
+      - name: Install dependencies
+        # yarn.lock is committed, so install it as written rather than resolving
+        run: yarn install --frozen-lockfile
+
+      - name: Validate
+        run: yarn validate
