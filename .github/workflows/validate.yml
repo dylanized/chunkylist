@@ -52,6 +52,15 @@ jobs:
         # yarn.lock is committed, so install it as written rather than resolving
         run: yarn install --frozen-lockfile
 
+      - name: Validate
+        run: yarn validate
+
+      # validate type-checks without emitting; this compiles the project and
+      # bundles it the way a deploy would, which catches what a no-emit check
+      # cannot (a broken import graph, a build config that no longer resolves)
+      - name: Build
+        run: yarn build           
+
       # The browser the end-to-end tests drive. Cached on the Playwright version,
       # so a new release downloads it once rather than on every run.
       - name: Cache Playwright's browser
@@ -62,10 +71,7 @@ jobs:
           restore-keys: playwright-${{ runner.os }}-
 
       - name: Install the browser
-        run: npx playwright install --with-deps chromium
-
-      - name: Validate
-        run: yarn validate
+        run: npx playwright install --with-deps chromium     
 
       # The browser tests build the app and serve it with vite preview on a port
       # of their own, so they run after validate's fast checks have passed. On
@@ -84,9 +90,3 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
-
-      # validate type-checks without emitting; this compiles the project and
-      # bundles it the way a deploy would, which catches what a no-emit check
-      # cannot (a broken import graph, a build config that no longer resolves)
-      - name: Build
-        run: yarn build
