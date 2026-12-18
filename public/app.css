@@ -3,8 +3,8 @@
   line-height: 1.5;
   font-weight: 400;
 
-  color: #111;
-  background-color: #fff;
+  color: #111111;
+  background-color: #ffffff;
 
   font-synthesis: none;
   text-rendering: optimizeLegibility;
@@ -48,12 +48,12 @@ button {
 }
 
 button:hover {
-  border-color: #111;
+  border-color: #111111;
 }
 
 button:focus,
 button:focus-visible {
-  outline: 4px auto #111;
+  outline: 4px auto #111111;
 }
 
 #root {

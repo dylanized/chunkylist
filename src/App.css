@@ -4,19 +4,19 @@
   --color-primary-light: #45a049;
   
   /* Text colors */
-  --color-text-dark: #333;
-  --color-text-medium: #666;
-  --color-text-light: #888;
-  --color-text-lighter: #999;
-  --color-text-lightest: #ccc;
+  --color-text-dark: #333333;
+  --color-text-medium: #666666;
+  --color-text-light: #888888;
+  --color-text-lighter: #999999;
+  --color-text-lightest: #cccccc;
   
   /* UI colors */
-  --color-border-light: #eee;
-  --color-border-medium: #ddd;
+  --color-border-light: #eeeeee;
+  --color-border-medium: #dddddd;
   --color-border-silver: #c0c0c0;
   
   /* Background colors */
-  --color-bg-white: #fff;
+  --color-bg-white: #ffffff;
   --color-bg-light: #fafafa;
   --color-bg-lighter: #f8f8f8;
   
@@ -38,20 +38,20 @@
   --color-show-archive: #2196f3;
   
   /* Shadow colors */
-  --color-shadow-light: rgba(0, 0, 0, 0.05);
-  --color-shadow-medium: rgba(0, 0, 0, 0.1);
-  --color-shadow-dark: rgba(0, 0, 0, 0.15);
-  --color-shadow-silver: rgba(192, 192, 192, 0.8);
+  --color-shadow-light: rgb(0 0 0 / 5%);
+  --color-shadow-medium: rgb(0 0 0 / 10%);
+  --color-shadow-dark: rgb(0 0 0 / 15%);
+  --color-shadow-silver: rgb(192 192 192 / 80%);
   
   /* Hover/focus colors */
-  --color-hover-light: rgba(0, 0, 0, 0.03);
+  --color-hover-light: rgb(0 0 0 / 3%);
   
   /* Layout dimensions */
   --desktop-width: 500px;
 }
 
 body {
-  background-color: #fff;
+  background-color: #ffffff;
 }
 
 .container {
@@ -90,7 +90,7 @@ h1 span {
 }
 
 h1 span:focus {
-  outline: 0px solid transparent;
+  outline: 0 solid transparent;
 }
 
 .title-input {
@@ -123,7 +123,6 @@ h1 .title-icon {
 }
 
 .title-kebab {
-  margin-left: 17px;
   align-self: center;
   opacity: 0;
   transition: opacity 0.2s ease;
@@ -147,7 +146,8 @@ h1 .title-icon {
   background: var(--color-bg-white);
   padding: 20px;
   border-radius: 12px;
-  /*box-shadow: 0 2px 8px var(--color-shadow-medium);*/
+
+  /* box-shadow: 0 2px 8px var(--color-shadow-medium); */
 }
 
 .add-todo input {
@@ -161,7 +161,7 @@ h1 .title-icon {
 }
 
 .add-todo input:hover {
-  /*transform: scale(1.02);*/
+  /* transform: scale(1.02); */
 }
 
 .add-todo input::placeholder {
@@ -193,7 +193,8 @@ h1 .title-icon {
 
 .add-todo button:hover {
   background-color: var(--color-primary-light);
-  /*transform: scale(1.02);*/
+
+  /* transform: scale(1.02); */
 }
 
 .todo-list {
@@ -267,7 +268,7 @@ h1 .title-icon {
 .todo-list li.dragging {
   background-color: var(--color-bg-lighter);
   border-left: 3px solid var(--color-border-silver);
-  box-shadow: var(--color-shadow-silver);
+  box-shadow: 0 2px 8px var(--color-shadow-silver);
 }
 
 .todo-list li.dragging .todo-left {
@@ -480,6 +481,7 @@ h1 .title-icon {
   position: fixed;
   top: 10px;
   right: 20px;
+
   /* Sits above the page content so the open menu is the top layer */
   z-index: 100;
 }
@@ -497,17 +499,20 @@ h1 .title-icon {
 
 .kebab-popover {
   position: absolute;
+
   /* Tuck the card right under the icon: no dead space to cross on the way in */
   top: calc(100% - 2px);
   right: 0;
   left: auto;
   transform: translateY(-4px);
+
   /* Same background as a featured (starred) todo item */
   background-color: var(--color-warning-light);
   border-radius: 12px;
+
   /* Two layers: a soft lift, plus a hairline that reads on the cream */
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(255, 152, 0, 0.28);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 12%), 0 1px 3px rgb(0 0 0 / 8%);
+  border: 1px solid rgb(255 152 0 / 28%);
   padding: 6px;
   min-width: 176px;
   z-index: 100;
@@ -598,7 +603,7 @@ h1 .title-icon {
 }
 
 /* Mobile Responsiveness */
-@media screen and (max-width: 768px) {
+@media screen and (width <= 768px) {
   .container {
     padding: 10px 10px 15px;
     max-width: 100%;
@@ -650,7 +655,7 @@ h1 .title-icon {
 
 /* Between 481px and 768px the 100% max-width leaves the list 10px short of the
    screen and capped at 500px; let it use the full width there. */
-@media screen and (min-width: 481px) and (max-width: 768px) {
+@media screen and (width >= 481px) and (width <= 768px) {
   .container {
     padding-left: 0;
     padding-right: 0;
@@ -676,7 +681,7 @@ h1 .title-icon {
   }
 }
 
-@media screen and (max-width: 480px) {
+@media screen and (width <= 480px) {
   .container {
     /* The 768px rule sets max-width: 100%, which lets the container shrink
        below the screen. Keep it full width so the list uses the whole screen. */
@@ -698,6 +703,7 @@ h1 .title-icon {
 
   .kebab-popover {
     min-width: 200px;
+
     /* Line the menu up under the icon; keep it on screen */
     right: 0;
     left: auto;
