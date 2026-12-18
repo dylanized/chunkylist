@@ -87,20 +87,7 @@ describe("ActionsMenu", () => {
     expect(mockProps.onClearAll).toHaveBeenCalledTimes(1)
   })
 
-  it("opens on the icon", () => {
-    render(<ActionsMenu {...mockProps} />)
-
-    const wrapper: HTMLElement = document.querySelector(
-      ".kebab-menu-wrapper",
-    ) as HTMLElement
-
-    expect(wrapper).not.toHaveClass("menu-active")
-
-    fireEvent.click(document.querySelector(".kebab-icon") as HTMLElement)
-    expect(wrapper).toHaveClass("menu-active")
-  })
-
-  it("stays open when the icon itself is clicked twice", () => {
+  it("renders no menu-active state, so only hover can open it", () => {
     render(<ActionsMenu {...mockProps} />)
 
     const wrapper: HTMLElement = document.querySelector(
@@ -110,10 +97,29 @@ describe("ActionsMenu", () => {
       ".kebab-icon",
     ) as HTMLElement
 
-    fireEvent.click(icon)
-    expect(wrapper).toHaveClass("menu-active")
+    expect(wrapper).not.toHaveClass("menu-active")
 
     fireEvent.click(icon)
+
     expect(wrapper).not.toHaveClass("menu-active")
+  })
+
+  it("hides the popover when there are no todos", () => {
+    const { rerender } = render(<ActionsMenu {...mockProps} />)
+
+    expect(document.querySelector(".kebab-popover")).not.toHaveAttribute(
+      "hidden",
+    )
+
+    rerender(
+      <ActionsMenu
+        {...mockProps}
+        hasTodos={false}
+        hasCompletedTodos={false}
+        hasArchivedTodos={false}
+      />,
+    )
+
+    expect(document.querySelector(".kebab-popover")).toHaveAttribute("hidden")
   })
 })

@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
 import {
   faEllipsisH,
@@ -17,18 +16,9 @@ export function ActionsMenu({
   onToggleArchive,
   onClearAll,
 }: ActionsMenuProps) {
-  const [isMenuVisible, setIsMenuVisible] = useState(false)
-
   return (
-    <div className={`kebab-menu-wrapper ${isMenuVisible ? "menu-active" : ""}`}>
-      <FontAwesomeIcon
-        icon={faEllipsisH}
-        className="kebab-icon"
-        onClick={(e) => {
-          e.stopPropagation()
-          setIsMenuVisible(!isMenuVisible)
-        }}
-      />
+    <div className="kebab-menu-wrapper">
+      <FontAwesomeIcon icon={faEllipsisH} className="kebab-icon" />
       <div className="kebab-popover" hidden={!hasTodos}>
         {hasCompletedTodos && (
           <div
