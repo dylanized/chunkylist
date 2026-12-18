@@ -2,11 +2,6 @@ export default {
   extends: ["stylelint-config-standard"],
   ignoreFiles: ["dist/**", "node_modules/**"],
   rules: {
-    // The app leans on the cascade: later media queries and the hover rules
-    // deliberately override earlier ones, and reordering the file to satisfy
-    // this would change which rule wins
-    "no-descending-specificity": null,
-
     // Empty rule sets left over from removed styles would hide their selectors
     // from a reader without doing anything
     "block-no-empty": true,
