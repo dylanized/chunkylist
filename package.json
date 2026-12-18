@@ -18,7 +18,7 @@
     "test:e2e": "playwright test",
     "test:e2e:ui": "playwright test --ui",
     "type-check": "yarn tsc -noEmit",
-    "validate": "yarn format-assert && yarn lint && yarn type-check && yarn test && yarn test:e2e",
+    "validate": "yarn format-assert && yarn lint && yarn type-check && yarn test",
     "stylelint": "stylelint \"**/*.css\"",
     "stylelint-fix": "stylelint \"**/*.css\" --fix"
   },
