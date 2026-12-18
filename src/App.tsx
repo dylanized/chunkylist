@@ -1,63 +1,24 @@
-import { useState, useEffect } from "react"
 import { ActionsMenu } from "./components/ActionsMenu/ActionsMenu"
 import { AddTodo } from "./components/AddTodo/AddTodo"
 import { ActiveTodos } from "./components/ActiveTodos"
 import { ArchivedTodos } from "./components/ArchivedTodos"
 import { ListTitle } from "./components/ListTitle/ListTitle"
-import type { Todo } from "./chunky-types"
+import { useListState } from "./hooks/useListState"
 import "./App.css"
-
-// Define constants for localstorage keys
-const ACTIVE_TODOS_KEY = "chunkylist-todos"
-const ARCHIVED_TODOS_KEY = "chunkylist-completed"
-const TITLE_KEY = "chunkylist-title"
 
 // Define the main App component
 function App(): React.JSX.Element {
-  // Remove selectedIds state as we'll use isSelected property on todo items
-  const [isArchiveVisible, setIsArchiveVisible] = useState(false)
-  const [titleStr, setTitleStr] = useState<string>(() => {
-    const optionalSavedStr: string | null = localStorage.getItem(TITLE_KEY)
-    return optionalSavedStr ?? "ChunkyList"
-  })
-
-  // Create reactive props for active todos, optionally using data from localstorage
-  const [activeTodosArr, setActiveTodosArr] = useState<Todo[]>(() => {
-    const optionalSavedStr: string | null =
-      localStorage.getItem(ACTIVE_TODOS_KEY)
-    return optionalSavedStr ? (JSON.parse(optionalSavedStr) as Todo[]) : []
-  })
-
-  // Create reactive props for completed todos, optionally using data from localstorage
-  const [archivedTodosArr, setArchivedTodosArr] = useState<Todo[]>(() => {
-    const optionalSavedStr: string | null =
-      localStorage.getItem(ARCHIVED_TODOS_KEY)
-    return optionalSavedStr ? (JSON.parse(optionalSavedStr) as Todo[]) : []
-  })
-
-  // When any values change, save them all to localstorage
-  useEffect(() => {
-    localStorage.setItem(TITLE_KEY, titleStr)
-    localStorage.setItem(ACTIVE_TODOS_KEY, JSON.stringify(activeTodosArr))
-    localStorage.setItem(ARCHIVED_TODOS_KEY, JSON.stringify(archivedTodosArr))
-  }, [titleStr, activeTodosArr, archivedTodosArr])
-
-  const archiveDone = (): void => {
-    const completedItemsArr: Todo[] = activeTodosArr.filter(
-      (todo) => todo.isCompleted,
-    )
-    const openItemsArr: Todo[] = activeTodosArr.filter(
-      (todo) => !todo.isCompleted,
-    )
-
-    setArchivedTodosArr([...archivedTodosArr, ...completedItemsArr])
-    setActiveTodosArr(openItemsArr)
-  }
-
-  const clearAll = (): void => {
-    setActiveTodosArr([])
-    setArchivedTodosArr([])
-  }
+  const {
+    isArchiveVisible,
+    setIsArchiveVisible,
+    titleStr,
+    setTitleStr,
+    activeTodosArr,
+    setActiveTodosArr,
+    archivedTodosArr,
+    archiveDone,
+    clearAll,
+  } = useListState()
 
   return (
     <div className="container">

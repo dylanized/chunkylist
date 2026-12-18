@@ -17,7 +17,7 @@ export default {
   transformIgnorePatterns: ["<rootDir>/node_modules/(?!(@testing-library)/)"],
   moduleDirectories: ["node_modules", "src"],
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
-  testMatch: ["**/*.test.tsx"],
+  testMatch: ["**/*.test.tsx", "**/*.test.ts"],
   testPathIgnorePatterns: ["/node_modules/"],
   verbose: true,
 }

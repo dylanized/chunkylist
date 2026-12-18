@@ -2,6 +2,19 @@ import type { Dispatch, SetStateAction } from "react"
 
 // Interfaces
 
+// What useListState hands back to the component that renders the list
+export interface UseListStateResult {
+  isArchiveVisible: boolean
+  setIsArchiveVisible: Dispatch<SetStateAction<boolean>>
+  titleStr: string
+  setTitleStr: Dispatch<SetStateAction<string>>
+  activeTodosArr: Todo[]
+  setActiveTodosArr: Dispatch<SetStateAction<Todo[]>>
+  archivedTodosArr: Todo[]
+  archiveDone: () => void
+  clearAll: () => void
+}
+
 export interface ActiveTodosProps {
   todosArr: Todo[]
   setActiveTodosArr: Dispatch<SetStateAction<Todo[]>>
