@@ -1,3 +1,5 @@
+import { Dispatch, SetStateAction } from "react"
+
 // Interfaces
 
 export interface ActiveTodosProps {
@@ -14,7 +16,7 @@ export interface ArchivedTodosProps {
 }
 
 export interface AddTodoProps {
-  onAddTodo: (textStr: string) => void
+  setActiveTodosArr: Dispatch<SetStateAction<Todo[]>>
 }
 
 export interface ListTitleProps {

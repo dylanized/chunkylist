@@ -42,19 +42,6 @@ function App(): JSX.Element {
     localStorage.setItem(ARCHIVED_TODOS_KEY, JSON.stringify(archivedTodosArr))
   }, [titleStr, activeTodosArr, archivedTodosArr])
 
-  const addTodo = (textStr: string): void => {
-    const newTodosArr: Todo[] = [
-      ...activeTodosArr,
-      {
-        id: Date.now(),
-        textStr,
-        isCompleted: false,
-        isSelected: false,
-      },
-    ]
-    setActiveTodosArr(newTodosArr)
-  }
-
   const archiveDone = (): void => {
     const completedItemsArr: Todo[] = activeTodosArr.filter(
       (todo) => todo.isCompleted,
@@ -131,7 +118,7 @@ function App(): JSX.Element {
         onStarSelect={toggleSelection}
       />
 
-      <AddTodo onAddTodo={addTodo} />
+      <AddTodo setActiveTodosArr={setActiveTodosArr} />
 
       {isArchiveVisible && archivedTodosArr.length > 0 && (
         <ArchivedTodos todosArr={archivedTodosArr} />
