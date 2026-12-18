@@ -9,6 +9,7 @@ import {
 import { ActionsMenuProps } from "../chunky-types"
 
 export function ActionsMenu({
+  hasTodos,
   hasCompletedTodos,
   hasArchivedTodos,
   isArchiveVisible,
@@ -28,10 +29,7 @@ export function ActionsMenu({
           setIsMenuVisible(!isMenuVisible)
         }}
       />
-      <div
-        className="kebab-popover"
-        hidden={!hasCompletedTodos && !hasArchivedTodos}
-      >
+      <div className="kebab-popover" hidden={!hasTodos}>
         {hasCompletedTodos && (
           <div
             className="kebab-menu-item archive-done-item"
@@ -49,7 +47,7 @@ export function ActionsMenu({
             {isArchiveVisible ? "Hide Archive" : "Show Archive"}
           </div>
         )}
-        {(hasCompletedTodos || hasArchivedTodos) && (
+        {hasTodos && (
           <div className="kebab-menu-item clear-all-item" onClick={onClearAll}>
             <FontAwesomeIcon icon={faTrash} /> Clear All
           </div>

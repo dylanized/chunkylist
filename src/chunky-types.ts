@@ -14,6 +14,7 @@ export interface ArchivedTodosProps {
 }
 
 export interface ActionsMenuProps {
+  hasTodos: boolean
   hasCompletedTodos: boolean
   hasArchivedTodos: boolean
   isArchiveVisible: boolean

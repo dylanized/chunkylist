@@ -110,6 +110,7 @@ function App(): JSX.Element {
   return (
     <div className="container">
       <ActionsMenu
+        hasTodos={activeTodosArr.length > 0 || archivedTodosArr.length > 0}
         hasCompletedTodos={activeTodosArr.some((todo) => todo.isCompleted)}
         hasArchivedTodos={archivedTodosArr.length > 0}
         isArchiveVisible={isArchiveVisible}

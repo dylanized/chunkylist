@@ -5,6 +5,7 @@ import { ActionsMenuProps } from "../chunky-types"
 
 describe("ActionsMenu", () => {
   const mockProps: ActionsMenuProps = {
+    hasTodos: true,
     hasCompletedTodos: true,
     hasArchivedTodos: false,
     isArchiveVisible: false,
@@ -47,10 +48,24 @@ describe("ActionsMenu", () => {
     expect(screen.getByText("Hide Archive")).toBeInTheDocument()
   })
 
-  it("hides Clear All when there is nothing to clear", () => {
+  it("shows Clear All whenever there are todos, even with nothing completed", () => {
     render(
       <ActionsMenu
         {...mockProps}
+        hasTodos={true}
+        hasCompletedTodos={false}
+        hasArchivedTodos={false}
+      />,
+    )
+
+    expect(screen.getByText("Clear All")).toBeInTheDocument()
+  })
+
+  it("hides Clear All when there are no todos at all", () => {
+    render(
+      <ActionsMenu
+        {...mockProps}
+        hasTodos={false}
         hasCompletedTodos={false}
         hasArchivedTodos={false}
       />,
