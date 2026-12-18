@@ -519,8 +519,8 @@ h1 .title-icon {
     visibility 0.18s ease;
 }
 
-.kebab-menu-wrapper:hover .kebab-popover,
-.kebab-menu-wrapper.menu-active .kebab-popover {
+/* Shown only while the icon is hovered: no click-to-pin */
+.kebab-menu-wrapper:hover .kebab-popover {
   opacity: 1;
   visibility: visible;
   transform: translateY(0);
@@ -705,8 +705,7 @@ h1 .title-icon {
     transform: translateY(-4px);
   }
 
-  .kebab-menu-wrapper:hover .kebab-popover,
-  .kebab-menu-wrapper.menu-active .kebab-popover {
+  .kebab-menu-wrapper:hover .kebab-popover {
     transform: translateY(0);
   }
 
