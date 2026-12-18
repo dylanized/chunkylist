@@ -5,7 +5,7 @@ import {
   faEye,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons"
-import { ActionsMenuProps } from "../chunky-types"
+import { ActionsMenuProps } from "../../chunky-types"
 
 export function ActionsMenu({
   hasTodos,

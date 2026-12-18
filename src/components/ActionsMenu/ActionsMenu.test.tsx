@@ -1,7 +1,7 @@
 import { render, screen, fireEvent } from "@testing-library/react"
 import "@testing-library/jest-dom"
 import { ActionsMenu } from "./ActionsMenu"
-import { ActionsMenuProps } from "../chunky-types"
+import { ActionsMenuProps } from "../../chunky-types"
 
 describe("ActionsMenu", () => {
   const mockProps: ActionsMenuProps = {
