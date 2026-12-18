@@ -1,7 +1,6 @@
-import { useState, useEffect, ChangeEvent, KeyboardEvent } from "react"
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome"
-import { faPlus } from "@fortawesome/free-solid-svg-icons"
+import { useState, useEffect } from "react"
 import { ActionsMenu } from "./components/ActionsMenu/ActionsMenu"
+import { AddTodo } from "./components/AddTodo/AddTodo"
 import { ActiveTodos } from "./components/ActiveTodos"
 import { ArchivedTodos } from "./components/ArchivedTodos"
 import { ListTitle } from "./components/ListTitle/ListTitle"
@@ -35,7 +34,6 @@ function App(): JSX.Element {
       localStorage.getItem(ARCHIVED_TODOS_KEY)
     return optionalSavedStr ? JSON.parse(optionalSavedStr) : []
   })
-  const [newTodoStr, setNewTodoStr] = useState("")
 
   // When any values change, save them all to localstorage
   useEffect(() => {
@@ -44,20 +42,17 @@ function App(): JSX.Element {
     localStorage.setItem(ARCHIVED_TODOS_KEY, JSON.stringify(archivedTodosArr))
   }, [titleStr, activeTodosArr, archivedTodosArr])
 
-  const addTodo = (): void => {
-    if (newTodoStr.trim() === "") return
-
+  const addTodo = (textStr: string): void => {
     const newTodosArr: Todo[] = [
       ...activeTodosArr,
       {
         id: Date.now(),
-        textStr: newTodoStr,
+        textStr,
         isCompleted: false,
         isSelected: false,
       },
     ]
     setActiveTodosArr(newTodosArr)
-    setNewTodoStr("")
   }
 
   const archiveDone = (): void => {
@@ -136,22 +131,7 @@ function App(): JSX.Element {
         onStarSelect={toggleSelection}
       />
 
-      <div className="add-todo">
-        <input
-          type="text"
-          value={newTodoStr}
-          onChange={(e: ChangeEvent<HTMLInputElement>) =>
-            setNewTodoStr(e.target.value)
-          }
-          placeholder="Add a new task"
-          onKeyPress={(e: KeyboardEvent<HTMLInputElement>) =>
-            e.key === "Enter" && addTodo()
-          }
-        />
-        <button onClick={addTodo}>
-          <FontAwesomeIcon icon={faPlus} /> Add
-        </button>
-      </div>
+      <AddTodo onAddTodo={addTodo} />
 
       {isArchiveVisible && archivedTodosArr.length > 0 && (
         <ArchivedTodos todosArr={archivedTodosArr} />

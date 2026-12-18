@@ -13,6 +13,10 @@ export interface ArchivedTodosProps {
   todosArr: Todo[]
 }
 
+export interface AddTodoProps {
+  onAddTodo: (textStr: string) => void
+}
+
 export interface ListTitleProps {
   titleStr: string
   onTitleChange: (titleStr: string) => void
