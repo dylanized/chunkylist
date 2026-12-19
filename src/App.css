@@ -556,14 +556,19 @@ h1 span:focus {
   opacity: 0.7;
 }
 
+.todo-list li .drag-handle:active {
+  opacity: 1;
+  color: var(--color-show-archive);
+}
+
 .todo-list li:hover .drag-handle:hover {
   opacity: 1;
-  color: var(--color-text-medium);
+  color: var(--color-show-archive);
 }
 
 .todo-list li.dragging .drag-handle:focus {
   opacity: 1;
-  color: var(--color-text-dark);
+  color: var(--color-show-archive);
   outline: none;
 }
 
