@@ -3,20 +3,11 @@ name: Validate
 # Runs the same checks `yarn validate` and `yarn build` run locally: prettier,
 # eslint, stylelint, tsc, jest, then the build.
 on:
-  # A push to a branch that has a pull request is checked once, by the
-  # pull_request event below; only branches without one run here. Without this a
-  # push to a PR branch started two runs of the same commit.
-  push:
-    branches-ignore:
-      - main
   pull_request:
     # Ready for review only: a draft is still being written, so it does not need
     # a run per push. Marking it ready starts one.
     types: [opened, reopened, synchronize, ready_for_review]
 
-# A new push to the same branch cancels the run it replaced: the old result no
-# longer describes the branch. Both events share a group per branch, so they
-# cannot overlap either.
 concurrency:
   group: validate-${{ github.head_ref || github.ref_name }}
   cancel-in-progress: true
