@@ -135,13 +135,21 @@ test.describe("the actions menu", () => {
     await expect(page.getByText("Clear All")).toBeVisible()
   })
 
-  test("closes when the icon is clicked", async ({ page }) => {
+  test("closes when the icon is clicked, and opens on a second click", async ({
+    page,
+  }) => {
     await startEmpty(page)
     await addTodo(page, "Buy milk")
 
+    const icon = page.locator(".kebab-icon")
+
     await openMenu(page)
-    await page.locator(".kebab-icon").click()
+    await icon.click()
     await expect(page.locator(".kebab-popover")).toBeHidden()
+
+    // A second click on the icon, without the pointer leaving it, opens it
+    await icon.click()
+    await expect(page.locator(".kebab-popover")).toBeVisible()
 
     // The pointer leaving and coming back opens it again
     await page.mouse.move(10, 400)
