@@ -135,6 +135,19 @@ test.describe("the actions menu", () => {
     await expect(page.getByText("Clear All")).toBeVisible()
   })
 
+  test("closes when the icon is clicked", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    await openMenu(page)
+    await page.locator(".kebab-icon").click()
+    await expect(page.locator(".kebab-popover")).toBeHidden()
+
+    // The pointer leaving and coming back opens it again
+    await page.mouse.move(10, 400)
+    await openMenu(page)
+  })
+
   test("archives the completed todos and can show them again", async ({
     page,
   }) => {
@@ -343,5 +356,40 @@ test.describe("a phone", () => {
     const width: number = popover?.width ?? Number.POSITIVE_INFINITY
     expect(x).toBeGreaterThanOrEqual(0)
     expect(x + width).toBeLessThanOrEqual(400)
+  })
+
+  test("closes the menu when the icon is tapped again", async ({
+    page,
+    hasTouch,
+  }) => {
+    test.skip(!hasTouch, "needs a touch screen")
+
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    const icon = await page.locator(".kebab-icon").boundingBox()
+    // Written out so a null box fails the assertion rather than the next line
+    const x: number = (icon?.x ?? -1) + (icon?.width ?? 0) / 2
+    const y: number = (icon?.y ?? -1) + (icon?.height ?? 0) / 2
+    const tap = async (): Promise<void> => {
+      const cdp = await page.context().newCDPSession(page)
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchStart",
+        touchPoints: [{ x, y }],
+      })
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchEnd",
+        touchPoints: [],
+      })
+      await cdp.detach()
+    }
+
+    // A finger has no hover to leave, so the tap leaves the wrapper hovered:
+    // the second tap on the icon has to be what shuts the menu.
+    await tap()
+    await expect(page.locator(".kebab-popover")).toBeVisible()
+
+    await tap()
+    await expect(page.locator(".kebab-popover")).toBeHidden()
   })
 })
