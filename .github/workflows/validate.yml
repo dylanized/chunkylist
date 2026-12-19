@@ -58,6 +58,24 @@ jobs:
       - name: Validate
         run: yarn validate
 
+      # The browser tests build the app and serve it with vite preview on a port
+      # of their own, so they run after validate's fast checks have passed. On
+      # CI the config keeps a trace and a screenshot of anything that fails.
+      - name: End-to-end tests
+        run: yarn test:e2e
+
+      # Kept from a failed run: the traces and screenshots Playwright saves for
+      # the tests that broke, which are the only way to see what the browser saw.
+      - name: Upload the Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: |
+            playwright-report
+            test-results
+          retention-days: 7
+
       # validate type-checks without emitting; this compiles the project and
       # bundles it the way a deploy would, which catches what a no-emit check
       # cannot (a broken import graph, a build config that no longer resolves)

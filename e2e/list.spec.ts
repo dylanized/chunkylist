@@ -230,6 +230,57 @@ test.describe("dragging", () => {
   })
 })
 
+test.describe("dragging", () => {
+  test("keeps the dragged row on top of the rows it passes", async ({
+    page,
+  }) => {
+    await startEmpty(page)
+    await addTodo(page, "First")
+    await addTodo(page, "Second")
+    await addTodo(page, "Third")
+    await addTodo(page, "Fourth")
+
+    const first = todoItems(page).first()
+    const handle = await first.locator(".drag-handle").boundingBox()
+    expect(handle).not.toBeNull()
+    const startX = (handle?.x ?? 0) + (handle?.width ?? 0) / 2
+    const startY = (handle?.y ?? 0) + (handle?.height ?? 0) / 2
+
+    // Hover so the handle shows, then hold the row across the boundary with the
+    // row below it: the two boxes overlap, so one of them is painted on top.
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    for (let dy = 0; dy <= 70; dy += 7) {
+      await page.mouse.move(startX, startY + dy)
+    }
+
+    // Ask the browser which element is on top at points down the dragged row's
+    // own box. Its class is what marks it as the dragged row; a row drawn over
+    // it would answer with its own <li> instead.
+    const onTop = await page.evaluate(() => {
+      const rows = Array.from(document.querySelectorAll(".todo-list li"))
+      const dragged = rows.find((li) => li.className.includes("dragging"))
+      if (dragged === undefined) return []
+      const box = dragged.getBoundingClientRect()
+      const x = box.x + box.width / 2
+      const answers: string[] = []
+      for (let y = box.y + 2; y < box.y + box.height - 1; y += 6) {
+        const el = document.elementFromPoint(x, y)
+        const row = el === null ? null : el.closest("li")
+        answers.push(row === dragged ? "dragged" : "other")
+      }
+      return answers
+    })
+    await page.mouse.up()
+
+    // The dragged row is 46px tall, so the box is sampled several times: every
+    // point must be the dragged row, not the neighbour it is covering.
+    expect(onTop.length).toBeGreaterThan(3)
+    expect(onTop).toEqual(onTop.map(() => "dragged"))
+    await expect(todoItems(page)).toHaveCount(4)
+  })
+})
+
 test.describe("a phone", () => {
   test.use({ viewport: { width: 400, height: 800 } })
 
