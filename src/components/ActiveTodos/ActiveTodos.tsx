@@ -100,8 +100,16 @@ function SortableTodoItem({
     isDragging,
   } = useSortable({ id: todo.id })
 
+  // dnd-kit animates a row that shifts to make room for the dragged one with a
+  // scaleY transform, which squashes its text. A tall row that wraps over two or
+  // three lines only needs to move, so keep the translation and drop the scale.
+  const move =
+    transform === null
+      ? null
+      : { x: transform.x, y: transform.y, scaleX: 1, scaleY: 1 }
+
   const style = {
-    transform: CSS.Transform.toString(transform),
+    transform: CSS.Transform.toString(move),
     transition,
     opacity: 1,
     boxShadow: isDragging ? "0 0 10px rgba(192, 192, 192, 0.7)" : "none",

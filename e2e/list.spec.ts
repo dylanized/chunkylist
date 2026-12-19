@@ -173,6 +173,47 @@ test.describe("the actions menu", () => {
   })
 })
 
+test.describe("dragging", () => {
+  test("keeps a wrapped todo at its full height while it is dragged", async ({
+    page,
+  }) => {
+    await startEmpty(page)
+    await addTodo(page, "Short one")
+    await addTodo(
+      page,
+      "A much longer todo item that is meant to wrap onto two or three lines",
+    )
+    await addTodo(page, "Third")
+
+    const wrapped = todoItems(page).nth(1)
+    const before = await wrapped.boundingBox()
+    const handle = await wrapped.locator(".drag-handle").boundingBox()
+    expect(before).not.toBeNull()
+    expect(handle).not.toBeNull()
+    const startX = (handle?.x ?? 0) + (handle?.width ?? 0) / 2
+    const startY = (handle?.y ?? 0) + (handle?.height ?? 0) / 2
+
+    // Hover first so the handle is shown, then drag the row up in steps and
+    // read its box while the pointer is still down.
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    const heights: number[] = []
+    for (let dy = -10; dy >= -90; dy -= 10) {
+      await page.mouse.move(startX, startY + dy)
+      const box = await wrapped.boundingBox()
+      heights.push(Math.round(box?.height ?? 0))
+    }
+    await page.mouse.up()
+
+    // dnd-kit squashes a shifted row with a scaleY transform; the dragged row
+    // must keep the height it had, whatever the rows around it do.
+    const beforeHeight = Math.round(before?.height ?? 0)
+    expect(beforeHeight).toBeGreaterThan(60)
+    expect(heights).toEqual(heights.map(() => beforeHeight))
+    await expect(todoItems(page)).toHaveCount(3)
+  })
+})
+
 test.describe("a phone", () => {
   test.use({ viewport: { width: 400, height: 800 } })
 
