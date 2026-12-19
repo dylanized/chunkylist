@@ -1,7 +1,7 @@
-name: Validate
+name: Regression
 
 # Runs the same checks `yarn validate` and `yarn build` run locally: prettier,
-# eslint, stylelint, tsc, jest, then the build.
+# eslint, stylelint, tsc, jest, the browser tests, then the build.
 on:
   pull_request:
     # Ready for review only: a draft is still being written, so it does not need
@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   validate:
-    name: yarn validate
+    name: Regression
     # A draft PR is skipped by the event filter; this also skips a job queued
     # before the PR was turned into a draft.
     if: github.event.pull_request.draft != true
@@ -58,6 +58,12 @@ jobs:
       - name: Validate
         run: yarn validate
 
+      # validate type-checks without emitting; this compiles the project and
+      # bundles it the way a deploy would, which catches what a no-emit check
+      # cannot (a broken import graph, a build config that no longer resolves)
+      - name: Build
+        run: yarn build        
+
       # The browser tests build the app and serve it with vite preview on a port
       # of their own, so they run after validate's fast checks have passed. On
       # CI the config keeps a trace and a screenshot of anything that fails.
@@ -75,9 +81,3 @@ jobs:
             playwright-report
             test-results
           retention-days: 7
-
-      # validate type-checks without emitting; this compiles the project and
-      # bundles it the way a deploy would, which catches what a no-emit check
-      # cannot (a broken import graph, a build config that no longer resolves)
-      - name: Build
-        run: yarn build
