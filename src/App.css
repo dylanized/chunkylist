@@ -408,6 +408,12 @@ h1 span:focus {
   display: flex;
   align-items: center;
   padding: 0;
+
+  /* The 3px border a starred row gains has to come out of the padding, or the
+     content is pushed 3px right: the row's box would grow past the list too.
+     With the border always present (transparent when not starred) and 3px of
+     padding always taken, nothing moves when a row is starred. */
+  border-left: 3px solid transparent;
   margin-bottom: 0;
   border-bottom: 1px solid var(--color-border-light);
   background: var(--color-bg-white);
@@ -463,11 +469,7 @@ h1 span:focus {
 
 .todo-list li.selected {
   background-color: var(--color-warning-light);
-  border-left: 3px solid var(--color-warning);
-}
-
-.todo-list li.selected .todo-left {
-  padding-left: 7px;
+  border-left-color: var(--color-warning);
 }
 
 .todo-list li.selected:hover {
