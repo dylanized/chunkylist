@@ -100,9 +100,10 @@ function SortableTodoItem({
     isDragging,
   } = useSortable({ id: todo.id })
 
-  // dnd-kit animates a row that shifts to make room for the dragged one with a
-  // scaleY transform, which squashes its text. A tall row that wraps over two or
-  // three lines only needs to move, so keep the translation and drop the scale.
+  // dnd-kit asks for a row that shifts to make room for the dragged one with a
+  // scaleY, which squashes its text: a three-line row going to one line's height
+  // is scaled to 0.385. Rows only need to move, so every transform keeps the
+  // translation and pins the scale at 1. Vertical reordering never uses the x.
   const move =
     transform === null
       ? null

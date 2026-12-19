@@ -174,7 +174,7 @@ test.describe("the actions menu", () => {
 })
 
 test.describe("dragging", () => {
-  test("keeps a wrapped todo at its full height while it is dragged", async ({
+  test("keeps every todo at its full size while one is dragged", async ({
     page,
   }) => {
     await startEmpty(page)
@@ -198,10 +198,25 @@ test.describe("dragging", () => {
     await page.mouse.move(startX, startY)
     await page.mouse.down()
     const heights: number[] = []
+    // Every row's own scaleY, which is what squashes its text: the dragged row
+    // and the rows moving aside to make room for it. Read from the inline style,
+    // the one dnd-kit sets, rather than the computed matrix, which a transition
+    // can still be animating.
+    const scales: number[] = []
+    const readScales = (): Promise<number[]> =>
+      page.evaluate(() =>
+        Array.from(document.querySelectorAll(".todo-list li")).map((li) => {
+          const match = /scaleY\(([^)]+)\)/.exec(
+            (li as HTMLElement).style.transform,
+          )
+          return match === null ? 1 : Number(match[1])
+        }),
+      )
     for (let dy = -10; dy >= -90; dy -= 10) {
       await page.mouse.move(startX, startY + dy)
       const box = await wrapped.boundingBox()
       heights.push(Math.round(box?.height ?? 0))
+      scales.push(...(await readScales()))
     }
     await page.mouse.up()
 
@@ -210,6 +225,7 @@ test.describe("dragging", () => {
     const beforeHeight = Math.round(before?.height ?? 0)
     expect(beforeHeight).toBeGreaterThan(60)
     expect(heights).toEqual(heights.map(() => beforeHeight))
+    expect(scales).toEqual(scales.map(() => 1))
     await expect(todoItems(page)).toHaveCount(3)
   })
 })
