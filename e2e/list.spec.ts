@@ -293,6 +293,45 @@ test.describe("a phone", () => {
     expect(box?.height).toBe(45)
   })
 
+  test("reorders a todo by holding its drag handle", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Alpha")
+    await addTodo(page, "Bravo")
+    await addTodo(page, "Charlie")
+    await expect(todoItems(page)).toHaveText(["Alpha", "Bravo", "Charlie"])
+
+    // A finger has no hover, so the handle is always shown on a phone. Hold it
+    // long enough to pick the row up, then move it down past the row below.
+    const handle = await todoItems(page)
+      .first()
+      .locator(".drag-handle")
+      .boundingBox()
+    expect(handle).not.toBeNull()
+    const x = (handle?.x ?? 0) + (handle?.width ?? 0) / 2
+    const y = (handle?.y ?? 0) + (handle?.height ?? 0) / 2
+
+    const cdp = await page.context().newCDPSession(page)
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    })
+    // The touch sensor waits before picking the row up, so a swipe that starts
+    // on the row scrolls instead of dragging it.
+    await page.waitForTimeout(250)
+    for (let dy = 0; dy <= 100; dy += 10) {
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x, y: y + dy }],
+      })
+    }
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    })
+
+    await expect(todoItems(page)).toHaveText(["Bravo", "Charlie", "Alpha"])
+  })
+
   test("keeps the menu on screen", async ({ page }) => {
     await startEmpty(page)
     await addTodo(page, "Buy milk")
