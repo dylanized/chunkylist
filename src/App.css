@@ -478,6 +478,12 @@ h1 span:focus {
   background-color: var(--color-bg-lighter);
   border-left: 3px solid var(--color-border-silver);
   box-shadow: 0 2px 8px var(--color-shadow-silver);
+
+  /* z-index has no effect on a row that is not positioned, so the dragged row
+     was painted in list order and a row below it covered it. It is lifted out
+     of the list's flow so it draws over its neighbours while it moves. */
+  position: relative;
+  z-index: 10;
 }
 
 .todo-list li.dragging .todo-left {
