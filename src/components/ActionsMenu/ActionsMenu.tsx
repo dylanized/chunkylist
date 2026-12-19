@@ -17,13 +17,14 @@ export function ActionsMenu({
   onToggleArchive,
   onClearAll,
 }: ActionsMenuProps): React.JSX.Element {
-  // Hover opens the menu (CSS). A click or a tap on the icon closes it again.
-  // A tap leaves :hover set on the wrapper, so a flag on the icon has to shut
-  // it and outlast the click. Pressing down clears the flag, so a press on a
-  // shut menu opens it; the pointer leaving clears it, so hovering does too.
-  // The flag is only set by a press that lands on an open menu: on a phone the
-  // browser runs the tap's mouse events and the click after the menu has shown,
-  // so a press on a shut menu (the tap that opens it) must not shut it.
+  // Hover opens the menu (CSS). A click or a tap on the icon closes it again,
+  // and a second click or tap on the icon opens it again. A tap leaves :hover
+  // set on the wrapper, so a flag on the icon has to shut it and outlast the
+  // click. Pressing down clears the flag, so a press on a shut menu opens it;
+  // the pointer leaving clears it, so hovering does too. The flag is only set
+  // by a press that lands on an open menu: on a phone the browser runs the
+  // tap's mouse events and the click after the menu has shown, so the tap that
+  // opens it does not shut it.
   const [isClosedOnIcon, setIsClosedOnIcon] = useState(false)
 
   return (
