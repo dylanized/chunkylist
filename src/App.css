@@ -732,6 +732,43 @@ h1 span:focus {
   }
 }
 
+/* A finger has no hover, so on a touch screen the row's icons are always shown:
+   an invisible button is not a button. The padding below is the tap area and the
+   negative margins take the same space back, so the row is laid out as it is
+   with a mouse; the row's own height is fixed so a taller target cannot make it
+   taller. */
+@media (hover: none) and (pointer: coarse) {
+  .todo-list li .star-btn,
+  .todo-list li .delete-btn,
+  .todo-list li .drag-handle {
+    opacity: 1;
+  }
+
+  .todo-list li.selected .star-btn {
+    opacity: 1;
+  }
+
+  .title-kebab {
+    opacity: 1;
+  }
+
+  .todo-list li .checkbox-btn {
+    padding: 10px;
+    margin: -10px;
+  }
+
+  .todo-list li .drag-handle {
+    width: 44px;
+    height: 44px;
+    margin: -10px;
+  }
+
+  .kebab-icon {
+    padding: 10px;
+    margin: -10px;
+  }
+}
+
 /* ==========================================================================
    Add Todo
    ========================================================================== */
