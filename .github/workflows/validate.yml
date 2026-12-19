@@ -24,16 +24,16 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the branch
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # The version this project is developed on; package.json allows >= 20
           node-version: 24
 
       - name: Cache yarn's downloads
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/yarn
           key: yarn-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
@@ -46,7 +46,7 @@ jobs:
       # The browser the end-to-end tests drive. Cached on the Playwright version,
       # so a new release downloads it once rather than on every run.
       - name: Cache Playwright's browser
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ hashFiles('yarn.lock') }}
@@ -74,7 +74,7 @@ jobs:
       # the tests that broke, which are the only way to see what the browser saw.
       - name: Upload the Playwright report
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: |
