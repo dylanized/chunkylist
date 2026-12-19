@@ -233,6 +233,11 @@ button:focus-visible {
     visibility 0.18s ease;
 }
 
+/* The card is a child of the wrapper but hangs below it, so the pointer on
+   the card is still on the wrapper: the menu stays open while the pointer
+   crosses from the icon to an item in the card. The card's own hover is
+   listed first, as the more specific selector of the two. */
+.kebab-popover:hover,
 .kebab-menu-wrapper:hover .kebab-popover {
   opacity: 1;
   visibility: visible;

@@ -353,6 +353,32 @@ test.describe("a phone", () => {
     await expect(todoItems(page)).toHaveText(["Bravo", "Charlie", "Alpha"])
   })
 
+  test("stays open while the pointer moves down to an item", async ({
+    page,
+  }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    await openMenu(page)
+
+    // The card hangs below the wrapper: walk the pointer from the icon down
+    // into the card the way a hand would, and the menu must stay open.
+    const icon = await page.locator(".kebab-icon").boundingBox()
+    const item = await page.locator(".clear-all-item").boundingBox()
+    const x: number = (item?.x ?? -1) + (item?.width ?? 0) / 2
+    const y: number = (item?.y ?? -1) + (item?.height ?? 0) / 2
+    const fromX: number = (icon?.x ?? -1) + (icon?.width ?? 0) / 2
+    const fromY: number = (icon?.y ?? -1) + (icon?.height ?? 0) / 2
+    for (let i = 1; i <= 20; i++) {
+      await page.mouse.move(
+        fromX + ((x - fromX) * i) / 20,
+        fromY + ((y - fromY) * i) / 20,
+      )
+    }
+
+    await expect(page.locator(".kebab-popover")).toBeVisible()
+  })
+
   test("keeps the menu on screen", async ({ page }) => {
     await startEmpty(page)
     await addTodo(page, "Buy milk")
