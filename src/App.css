@@ -854,3 +854,13 @@ h1 span:focus {
     box-shadow: 0 2px 8px var(--color-shadow-light);
   }
 }
+
+/* On a touch screen the row's icons carry bigger tap areas and the 2px gap
+   between them is not enough room for them to clear each other, so the phone
+   strip gets a real gap. */
+@media (hover: none) and (pointer: coarse) and (width <= 480px) {
+  .todo-list li .item-actions {
+    gap: 12px;
+  }
+}
+
