@@ -17,7 +17,7 @@ permissions:
 
 jobs:
   validate:
-    name: yarn validate
+    name: Regression
     # A draft PR is skipped by the event filter; this also skips a job queued
     # before the PR was turned into a draft.
     if: github.event.pull_request.draft != true
