@@ -104,4 +104,29 @@ test.describe("focus on a phone", () => {
       TRANSPARENT,
     )
   })
+
+  test("keeps the tapped completed row free of a highlight", async ({
+    page,
+  }) => {
+    await addTodo(page)
+    await page.getByRole("button", { name: "Mark as complete" }).tap()
+    const row = page.locator(".todo-list:not(.completed-list) li").first()
+    await expect(row).toHaveClass(/completed/)
+    for (const target of [
+      row,
+      row.locator(".todo-left"),
+      row.locator(".checkbox-btn"),
+      row.locator(".checkbox-btn svg"),
+    ]) {
+      await expect(target).toHaveCSS("-webkit-tap-highlight-color", TRANSPARENT)
+    }
+    await expect(row.locator(".checkbox-btn")).toHaveCSS(
+      "background-color",
+      TRANSPARENT,
+    )
+    await expect(row.locator(".checkbox-btn")).toHaveCSS(
+      "outline-style",
+      "none",
+    )
+  })
 })
