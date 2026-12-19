@@ -10,7 +10,14 @@ import {
   faStar as faStarSolid,
 } from "@fortawesome/free-solid-svg-icons"
 import type { ActiveTodosProps, Todo } from "../../chunky-types"
-import { DndContext, closestCenter } from "@dnd-kit/core"
+import {
+  DndContext,
+  MouseSensor,
+  TouchSensor,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core"
 import {
   SortableContext,
   verticalListSortingStrategy,
@@ -42,6 +49,16 @@ export function ActiveTodos({
   todosArr,
   setActiveTodosArr,
 }: ActiveTodosProps): React.JSX.Element {
+  // A finger starts a drag on the drag handle with a short hold, so a swipe
+  // that starts on the row scrolls the list instead of picking it up. The
+  // mouse keeps its instant drag: it has no scrolling gesture to compete with.
+  const sensors = useSensors(
+    useSensor(MouseSensor),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 150, tolerance: 8 },
+    }),
+  )
+
   const handleDragEnd = (
     activeId: number,
     overId: number | undefined,
@@ -63,6 +80,7 @@ export function ActiveTodos({
 
   return (
     <DndContext
+      sensors={sensors}
       collisionDetection={closestCenter}
       onDragEnd={(event) => {
         const { active, over } = event
