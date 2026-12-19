@@ -152,11 +152,22 @@ button:focus-visible {
 }
 
 @media screen and (width <= 480px) {
+  /* #root's 2rem padding leaves 32px of dead space each side of the list on a
+     phone, and the container's own 2px adds a little more: at 400px the list
+     was 336px wide. Drop both on a small screen so the list runs edge to edge,
+     less a 6px inset that keeps the row's border off the screen edge. */
+  #root {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0;
+  }
+
   .container {
     /* The 768px rule sets max-width: 100%, which lets the container shrink
          below the screen. Keep it full width so the list uses the whole screen. */
+    box-sizing: border-box;
     width: 100%;
-    padding: 5px 2px 10px;
+    padding: 5px 6px 10px;
   }
 }
 
@@ -836,6 +847,7 @@ h1 span:focus {
   .add-todo {
     flex-direction: column;
     gap: 10px;
+    box-sizing: border-box;
     width: 100%;
     padding: 15px;
     margin-top: 15px;
