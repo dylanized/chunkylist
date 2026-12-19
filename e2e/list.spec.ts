@@ -135,25 +135,26 @@ test.describe("the actions menu", () => {
     await expect(page.getByText("Clear All")).toBeVisible()
   })
 
-  test("closes when the icon is clicked, and opens on a second click", async ({
-    page,
-  }) => {
+  test("ignores a click on the icon", async ({ page }) => {
     await startEmpty(page)
     await addTodo(page, "Buy milk")
 
     const icon = page.locator(".kebab-icon")
 
+    // The menu opens on hover; a click on a desktop does nothing, so it stays
+    // open while the pointer is still on the icon.
     await openMenu(page)
-    await icon.click()
-    await expect(page.locator(".kebab-popover")).toBeHidden()
-
-    // A second click on the icon, without the pointer leaving it, opens it
     await icon.click()
     await expect(page.locator(".kebab-popover")).toBeVisible()
 
-    // The pointer leaving and coming back opens it again
+    // And the pointer leaving is what closes it
     await page.mouse.move(10, 400)
-    await openMenu(page)
+    await expect(page.locator(".kebab-popover")).toBeHidden()
+
+    // A click on a shut menu does not open it either
+    await page.mouse.move(10, 400)
+    await icon.click()
+    await expect(page.locator(".kebab-popover")).toBeHidden()
   })
 
   test("archives the completed todos and can show them again", async ({

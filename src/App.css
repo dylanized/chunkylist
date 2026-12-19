@@ -244,9 +244,10 @@ button:focus-visible {
   transform: translateY(0);
 }
 
-/* A click or tap on the icon closes the menu. On a phone the tap leaves
-   :hover set on the wrapper, so the hover rule above would hold it open: the
-   icon marked closed shuts it, on either kind of pointer. */
+/* A tap on the icon closes the menu on a phone. The tap leaves :hover set on
+   the wrapper, so the hover rule above would hold it open: the icon marked
+   closed shuts it. Only a touch screen sets the mark; a click on a desktop
+   does nothing. */
 .kebab-icon[data-menu-closed="true"] + .kebab-popover {
   opacity: 0;
   visibility: hidden;

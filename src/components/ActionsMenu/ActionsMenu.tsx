@@ -17,14 +17,14 @@ export function ActionsMenu({
   onToggleArchive,
   onClearAll,
 }: ActionsMenuProps): React.JSX.Element {
-  // Hover opens the menu (CSS). A click or a tap on the icon closes it again,
-  // and a second click or tap on the icon opens it again. A tap leaves :hover
-  // set on the wrapper, so a flag on the icon has to shut it and outlast the
-  // click. Pressing down clears the flag, so a press on a shut menu opens it;
-  // the pointer leaving clears it, so hovering does too. The flag is only set
-  // by a press that lands on an open menu: on a phone the browser runs the
-  // tap's mouse events and the click after the menu has shown, so the tap that
-  // opens it does not shut it.
+  // Hover opens the menu (CSS) and a click on the icon does nothing. A tap on
+  // a phone has no hover to leave, so a tap on the icon has to close the menu:
+  // the flag is only set on a touch screen. A tap leaves :hover set on the
+  // wrapper, so the flag has to outlast the click; pressing down or the pointer
+  // leaving clears it, so a tap on a shut menu opens it. It is only set by a
+  // press that lands on an open menu: the browser runs the tap's mouse events
+  // and the click after the menu has shown, so the tap that opens it does not
+  // shut it.
   const [isClosedOnIcon, setIsClosedOnIcon] = useState(false)
 
   return (
@@ -37,6 +37,14 @@ export function ActionsMenu({
         setIsClosedOnIcon(false)
       }}
       onClick={(event) => {
+        // A click on a desktop does nothing; only a tap on a touch screen
+        // closes the menu.
+        const isTouchScreen =
+          typeof window.matchMedia === "function" &&
+          window.matchMedia("(hover: none) and (pointer: coarse)").matches
+        if (!isTouchScreen) {
+          return
+        }
         // Only a click that lands on the icon, not on an item in the card.
         const target = event.target as Element
         const popover = target.closest(".kebab-menu-wrapper")?.lastElementChild
