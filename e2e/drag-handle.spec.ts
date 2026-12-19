@@ -13,8 +13,14 @@ const addTodo = async (page: Page, text: string): Promise<void> => {
 }
 
 test.describe("the drag handle", () => {
-  test("turns the show-archive color on hover", async ({ page, isMobile }) => {
-    test.skip(isMobile, "a touch screen has no hover")
+  // Hover needs a mouse, so both projects run these with one.
+  test.use({
+    viewport: { width: 1280, height: 720 },
+    isMobile: false,
+    hasTouch: false,
+  })
+
+  test("turns the show-archive color on hover", async ({ page }) => {
     await addTodo(page, "Move me")
     const row = page.locator(".todo-list:not(.completed-list) li").first()
     const handle = row.locator(".drag-handle")

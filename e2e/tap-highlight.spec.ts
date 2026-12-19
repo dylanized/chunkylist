@@ -1,4 +1,14 @@
-import { test, expect, type Locator, type Page } from "@playwright/test"
+import {
+  devices,
+  test,
+  expect,
+  type Locator,
+  type Page,
+} from "@playwright/test"
+
+// Every test here is about the touch layout, so each one runs on a phone
+// whichever project it is in. The browser type cannot change inside a group.
+const { defaultBrowserType: _browser, ...phone } = devices["Pixel 7"]
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)"
 
@@ -20,9 +30,7 @@ const expectNoHighlight = async (control: Locator): Promise<void> => {
 }
 
 test.describe("focus on a phone", () => {
-  test.beforeEach(({ isMobile }) => {
-    test.skip(!isMobile, "touch layout only")
-  })
+  test.use(phone)
 
   test("keeps the kebab icon background transparent", async ({ page }) => {
     await addTodo(page)
@@ -67,5 +75,33 @@ test.describe("focus on a phone", () => {
     await handle.focus()
     await expect(handle).toBeFocused()
     await expect(handle).not.toHaveCSS("color", "rgb(33, 150, 243)")
+  })
+
+  test("keeps the Add button free of a tap highlight", async ({ page }) => {
+    await addTodo(page)
+    const add = page.getByRole("button", { name: "Add" })
+    await add.focus()
+    await expect(add).toBeFocused()
+    await expect(add).toHaveCSS("-webkit-tap-highlight-color", TRANSPARENT)
+    await expect(add).toHaveCSS("outline-style", "none")
+    await expect(add).toHaveCSS("background-color", "rgb(76, 175, 80)")
+  })
+
+  test("keeps the completed icon background transparent", async ({ page }) => {
+    await addTodo(page)
+    await page.getByRole("button", { name: "Mark as complete" }).click()
+    // The kebab menu opens on hover or tap; tap it, then pick the items.
+    await page.locator(".kebab-icon").tap()
+    await page.getByText("Archive Done").tap()
+    await page.locator(".kebab-icon").tap()
+    await page.getByText("Show Archive").tap()
+
+    const done = page.locator(".completed-list .checkbox-btn").first()
+    await expect(done).toBeVisible()
+    await expectNoHighlight(done)
+    await expect(done.locator("svg")).toHaveCSS(
+      "-webkit-tap-highlight-color",
+      TRANSPARENT,
+    )
   })
 })

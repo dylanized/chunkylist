@@ -814,7 +814,9 @@ h1 span:focus {
   .todo-list li .item-actions .star-btn,
   .todo-list li .delete-btn,
   .todo-list li .drag-handle,
-  .todo-list li .checkbox-btn {
+  .todo-list li .checkbox-btn,
+  .todo-list li .checkbox-btn svg,
+  .add-todo button {
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -829,8 +831,19 @@ h1 span:focus {
   .todo-list li .drag-handle:focus,
   .todo-list li .drag-handle:active,
   .todo-list li .checkbox-btn:focus,
-  .todo-list li .checkbox-btn:active {
+  .todo-list li .checkbox-btn:active,
+  .todo-list li .checkbox-btn svg:focus,
+  .todo-list li .checkbox-btn svg:active {
     background: transparent;
+    outline: none;
+  }
+
+  /* The Add button keeps its own fill; a tap must not swap it for the hover
+     shade or draw a focus ring. */
+  .add-todo button:hover,
+  .add-todo button:focus,
+  .add-todo button:active {
+    background-color: var(--color-primary);
     outline: none;
   }
 
@@ -895,8 +908,10 @@ h1 span:focus {
   outline: none;
 }
 
-.add-todo button:hover {
-  background-color: var(--color-primary-light);
+@media (hover: hover) {
+  .add-todo button:hover {
+    background-color: var(--color-primary-light);
+  }
 }
 
 @media screen and (width <= 768px) {
