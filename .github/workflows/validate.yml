@@ -1,7 +1,7 @@
-name: Validate
+name: Regression
 
 # Runs the same checks `yarn validate` and `yarn build` run locally: prettier,
-# eslint, stylelint, tsc, jest, then the build.
+# eslint, stylelint, tsc, jest, the browser tests, then the build.
 on:
   pull_request:
     # Ready for review only: a draft is still being written, so it does not need
