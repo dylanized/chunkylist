@@ -14,12 +14,16 @@ on:
     # a run per push. Marking it ready starts one.
     types: [opened, reopened, synchronize, ready_for_review]
 
-# A new push to the same branch cancels the run it replaced: the old result no
-# longer describes the branch. Both events share a group per branch, so they
-# cannot overlap either.
+# Both events share a group per branch, so a run of a commit still in progress
+# finishes before the next one starts rather than overlapping it.
+#
+# A superseded run is not cancelled, which is why cancel-in-progress is false: a
+# cancelled run is reported as a failed check on its commit, and the pull request
+# shows that red X even when the run that replaced it passed. Waiting for the old
+# run costs a minute; the red X costs a look at a check that never failed.
 concurrency:
   group: validate-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: read
