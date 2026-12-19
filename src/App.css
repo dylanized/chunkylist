@@ -549,7 +549,7 @@ h1 span:focus {
 
 .todo-list li.dragging .drag-handle {
   opacity: 1;
-  color: var(--color-primary);
+  color: var(--color-show-archive);
 }
 
 .todo-list li:hover .drag-handle {
@@ -561,14 +561,14 @@ h1 span:focus {
   color: var(--color-show-archive);
 }
 
-.todo-list li:hover .drag-handle:hover {
-  opacity: 1;
-  color: var(--color-show-archive);
+@media (hover: hover) {
+  .todo-list li:hover .drag-handle:hover {
+    opacity: 1;
+    color: var(--color-show-archive);
+  }
 }
 
-.todo-list li.dragging .drag-handle:focus {
-  opacity: 1;
-  color: var(--color-show-archive);
+.todo-list li .drag-handle:focus {
   outline: none;
 }
 
@@ -805,6 +805,58 @@ h1 span:focus {
     padding: 10px;
     margin: -10px;
   }
+
+  /* Touch browsers paint a highlight box on a tapped or focused control. The
+     icons change color instead, so the box stays transparent. */
+  .todo-list li,
+  .todo-list li .todo-left,
+  .kebab-icon,
+  .kebab-menu-wrapper,
+  .kebab-menu-item,
+  .todo-list li .item-actions .star-btn,
+  .todo-list li .delete-btn,
+  .todo-list li .drag-handle,
+  .todo-list li .checkbox-btn,
+  .todo-list li .checkbox-btn svg,
+  .add-todo button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .kebab-icon:focus,
+  .kebab-icon:active,
+  .kebab-menu-item:focus,
+  .kebab-menu-item:active,
+  .todo-list li .item-actions .star-btn:focus,
+  .todo-list li .item-actions .star-btn:active,
+  .todo-list li .delete-btn:focus,
+  .todo-list li .delete-btn:active,
+  .todo-list li .drag-handle:focus,
+  .todo-list li .drag-handle:active,
+  .todo-list li .checkbox-btn:focus,
+  .todo-list li .checkbox-btn:active,
+  .todo-list li .todo-left:active,
+  .todo-list li .checkbox-btn svg:focus,
+  .todo-list li .checkbox-btn svg:active {
+    background: transparent;
+    outline: none;
+  }
+
+  /* The Add button keeps its own fill; a tap must not swap it for the hover
+     shade or draw a focus ring. */
+  .add-todo button:hover,
+  .add-todo button:focus,
+  .add-todo button:active {
+    background-color: var(--color-primary);
+    outline: none;
+  }
+
+  /* A tap leaves the star focused and "hovered". An unselected star then stays
+     a gray outline; yellow is only for a selected one. */
+  .todo-list li:not(.selected) .item-actions .star-btn:hover,
+  .todo-list li:not(.selected) .item-actions .star-btn:focus,
+  .todo-list li:not(.selected) .item-actions .star-btn:active {
+    color: var(--color-text-lighter);
+  }
 }
 
 /* ==========================================================================
@@ -859,8 +911,10 @@ h1 span:focus {
   outline: none;
 }
 
-.add-todo button:hover {
-  background-color: var(--color-primary-light);
+@media (hover: hover) {
+  .add-todo button:hover {
+    background-color: var(--color-primary-light);
+  }
 }
 
 @media screen and (width <= 768px) {
