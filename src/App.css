@@ -170,8 +170,13 @@ button:focus-visible {
 
 .kebab-menu-wrapper {
   position: fixed;
-  top: 10px;
-  right: 20px;
+
+  /* The padding is the hover area: it reaches a little past the icon on every
+     side, so the menu is easier to open and the pointer does not drop out of
+     the wrapper on its way to the card. The margins keep the icon where it was. */
+  top: 2px;
+  right: 12px;
+  padding: 8px;
 
   /* Sits above the page content so the open menu is the top layer */
   z-index: 100;
