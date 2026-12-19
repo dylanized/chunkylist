@@ -304,7 +304,7 @@ test.describe("dragging", () => {
 })
 
 test.describe("a phone", () => {
-  test.use({ viewport: { width: 400, height: 800 } })
+  test.use({ viewport: { width: 400, height: 800 }, hasTouch: true })
 
   test("keeps the todo row a single line tall", async ({ page }) => {
     await startEmpty(page)
@@ -393,12 +393,7 @@ test.describe("a phone", () => {
     expect(x + width).toBeLessThanOrEqual(400)
   })
 
-  test("closes the menu when the icon is tapped again", async ({
-    page,
-    hasTouch,
-  }) => {
-    test.skip(!hasTouch, "needs a touch screen")
-
+  test("closes the menu when the icon is tapped again", async ({ page }) => {
     await startEmpty(page)
     await addTodo(page, "Buy milk")
 

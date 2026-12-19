@@ -12,7 +12,6 @@
 
   /* UI colors */
   --color-border-light: #eeeeee;
-  --color-border-medium: #dddddd;
   --color-border-silver: #c0c0c0;
 
   /* Background colors */
@@ -31,7 +30,6 @@
 
   /* Star colors */
   --color-star: #f0c14b;
-  --color-star-dark: #daa520;
 
   /* Menu action colors */
   --color-archive: #9c27b0;
@@ -39,12 +37,7 @@
 
   /* Shadow colors */
   --color-shadow-light: rgb(0 0 0 / 5%);
-  --color-shadow-medium: rgb(0 0 0 / 10%);
-  --color-shadow-dark: rgb(0 0 0 / 15%);
   --color-shadow-silver: rgb(192 192 192 / 80%);
-
-  /* Hover/focus colors */
-  --color-hover-light: rgb(0 0 0 / 3%);
 
   /* Layout dimensions */
   --desktop-width: 500px;
@@ -90,8 +83,6 @@ h1 {
   color: var(--color-text-dark);
   font-size: 3.5em;
   display: inline-block;
-  align-items: center;
-  gap: 15px;
   margin: 0;
   padding-left: 37px;
 }
@@ -175,10 +166,6 @@ button:focus-visible {
    Actions Menu
    ========================================================================== */
 
-.kebab-icon-container {
-  display: block;
-}
-
 .kebab-menu-wrapper {
   position: fixed;
 
@@ -210,7 +197,6 @@ button:focus-visible {
   /* Tuck the card right under the icon: no dead space to cross on the way in */
   top: calc(100% - 2px);
   right: 0;
-  left: auto;
   transform: translateY(-4px);
 
   /* Same background as a featured (starred) todo item */
@@ -291,24 +277,23 @@ button:focus-visible {
 }
 
 .archive-done-item:hover svg {
-  color: var(--color-archive) !important; /* Purple */
+  color: var(--color-archive); /* Purple */
 }
 
 .show-archive-item:hover svg {
-  color: var(--color-show-archive) !important; /* Blue */
+  color: var(--color-show-archive); /* Blue */
 }
 
 .clear-all-item:hover svg {
-  color: var(--color-delete) !important; /* Red */
+  color: var(--color-delete); /* Red */
 }
 
 @media screen and (width <= 480px) {
   .kebab-popover {
     min-width: 200px;
 
-    /* Line the menu up under the icon; keep it on screen */
-    right: 0;
-    left: auto;
+    /* Keep the menu on screen. The transform is restated here so the 480px
+       card keeps the same slide-in as the base one. */
     max-width: calc(100vw - 24px);
     transform: translateY(-4px);
   }
@@ -331,48 +316,9 @@ button:focus-visible {
   position: relative;
 }
 
-.title-input {
-  background: transparent;
-  border: none;
-  color: inherit;
-  font-size: inherit;
-  font-weight: inherit;
-  font-family: inherit;
-  text-align: center;
-  padding: 0;
-  margin: 0;
-  width: 100%;
-  outline: none;
-}
-
-.title-input:hover {
-  background: var(--color-hover-light);
-  border-radius: 4px;
-}
-
-.title-input:focus {
-  background: var(--color-shadow-light);
-  border-radius: 4px;
-}
-
 h1 .title-icon {
   color: var(--color-primary);
   font-size: 0.8em;
-}
-
-.title-kebab {
-  align-self: center;
-  opacity: 0;
-  transition: opacity 0.2s ease;
-  position: relative;
-  top: 4px;
-  padding: 10px;
-  margin: -10px;
-  margin-left: 7px;
-}
-
-.title-container:hover .title-kebab {
-  opacity: 1;
 }
 
 h1 span {
@@ -395,7 +341,6 @@ h1 span:focus {
 
 .todo-text span:focus {
   outline: none;
-  text-decoration: none;
 }
 
 @media screen and (width <= 768px) {
@@ -403,10 +348,6 @@ h1 span:focus {
     font-size: 2.5em;
     padding-left: 25px;
     margin-bottom: 20px;
-  }
-
-  .title-kebab {
-    margin-left: 5px;
   }
 }
 
@@ -433,14 +374,12 @@ h1 span:focus {
 .todo-list li {
   display: flex;
   align-items: center;
-  padding: 0;
 
   /* The 3px border a starred row gains has to come out of the padding, or the
      content is pushed 3px right: the row's box would grow past the list too.
      With the border always present (transparent when not starred) and 3px of
      padding always taken, nothing moves when a row is starred. */
   border-left: 3px solid transparent;
-  margin-bottom: 0;
   border-bottom: 1px solid var(--color-border-light);
   background: var(--color-bg-white);
   transition: background-color 0.2s ease;
@@ -452,11 +391,6 @@ h1 span:focus {
   align-items: center;
   padding: 10px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.todo-left:hover {
-  background-color: transparent;
 }
 
 .todo-text {
@@ -485,10 +419,6 @@ h1 span:focus {
   background: var(--color-bg-lighter);
 }
 
-.completed-list .checkbox-btn .completed {
-  color: var(--color-primary);
-}
-
 .todo-list li:hover {
   background-color: var(--color-bg-lighter);
 }
@@ -504,7 +434,7 @@ h1 span:focus {
 
 .todo-list li.dragging {
   background-color: var(--color-bg-lighter);
-  border-left: 3px solid var(--color-border-silver);
+  border-left-color: var(--color-border-silver);
   box-shadow: 0 2px 8px var(--color-shadow-silver);
 
   /* z-index has no effect on a row that is not positioned, so the dragged row
@@ -549,7 +479,7 @@ h1 span:focus {
 
 .todo-list li.dragging .drag-handle {
   opacity: 1;
-  color: var(--color-primary);
+  color: var(--color-show-archive);
 }
 
 .todo-list li:hover .drag-handle {
@@ -561,14 +491,14 @@ h1 span:focus {
   color: var(--color-show-archive);
 }
 
-.todo-list li:hover .drag-handle:hover {
-  opacity: 1;
-  color: var(--color-show-archive);
+@media (hover: hover) {
+  .todo-list li:hover .drag-handle:hover {
+    opacity: 1;
+    color: var(--color-show-archive);
+  }
 }
 
-.todo-list li.dragging .drag-handle:focus {
-  opacity: 1;
-  color: var(--color-show-archive);
+.todo-list li .drag-handle:focus {
   outline: none;
 }
 
@@ -598,10 +528,6 @@ h1 span:focus {
   color: var(--color-delete-dark);
 }
 
-.todo-list li .delete-btn:focus {
-  outline: none;
-}
-
 .todo-list li .checkbox-btn,
 .todo-list li .checkbox-btn svg {
   background: none;
@@ -612,11 +538,7 @@ h1 span:focus {
   color: var(--color-text-lightest);
   display: flex;
   align-items: center;
-  font-weight: normal !important;
-  outline: none;
-}
-
-.todo-list li .checkbox-btn:focus-visible {
+  font-weight: normal;
   outline: none;
 }
 
@@ -627,33 +549,6 @@ h1 span:focus {
 .todo-list li .checkbox-btn .completed {
   color: var(--color-primary);
   font-weight: normal;
-}
-
-.todo-list li.completed .checkbox-btn .completed {
-  color: var(--color-primary);
-}
-
-.todo-list li .cancel-btn {
-  padding: 4px 8px;
-  background-color: transparent;
-  color: var(--color-text-lighter);
-  border: none;
-  cursor: pointer;
-  margin-left: 8px;
-}
-
-.todo-list li .cancel-btn:hover {
-  color: var(--color-delete);
-}
-
-.todo-list li .cancel-btn:active {
-  color: var(--color-delete-dark);
-}
-
-.edit-star-container {
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 .star-btn {
@@ -676,10 +571,6 @@ h1 span:focus {
   color: var(--color-star);
 }
 
-.star-btn:active {
-  color: var(--color-star);
-}
-
 .todo-list li .star-btn {
   font-size: 0.9em;
 }
@@ -698,9 +589,7 @@ h1 span:focus {
 }
 
 .todo-list li.selected .star-btn:focus {
-  color: var(--color-star);
   opacity: 1;
-  outline: none;
 }
 
 @media screen and (width <= 768px) {
@@ -710,7 +599,6 @@ h1 span:focus {
 
   .todo-text {
     min-width: 0;
-    flex: 1;
   }
 
   .todo-list {
@@ -757,14 +645,6 @@ h1 span:focus {
     padding: 4px 5px;
   }
 
-  .todo-text {
-    min-width: 0;
-  }
-
-  .todo-list li {
-    padding: 0;
-  }
-
   .todo-left {
     padding: 8px;
   }
@@ -786,10 +666,6 @@ h1 span:focus {
     opacity: 1;
   }
 
-  .title-kebab {
-    opacity: 1;
-  }
-
   .todo-list li .checkbox-btn {
     padding: 10px;
     margin: -10px;
@@ -804,6 +680,36 @@ h1 span:focus {
   .kebab-icon {
     padding: 10px;
     margin: -10px;
+  }
+
+  /* Touch browsers paint a highlight box on a tapped or focused control. The
+     icons change color instead, so the box stays transparent. */
+  .todo-list li,
+  .todo-list li .todo-left,
+  .kebab-icon,
+  .kebab-menu-wrapper,
+  .kebab-menu-item,
+  .todo-list li .item-actions .star-btn,
+  .todo-list li .delete-btn,
+  .todo-list li .drag-handle,
+  .todo-list li .checkbox-btn,
+  .todo-list li .checkbox-btn svg,
+  .add-todo button {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  /* A tap leaves a menu item hovered; pressing it must not fill it in. */
+  .kebab-menu-item:focus,
+  .kebab-menu-item:active {
+    background: transparent;
+  }
+
+  /* A tap leaves the star focused and "hovered". An unselected star then stays
+     a gray outline; yellow is only for a selected one. */
+  .todo-list li:not(.selected) .item-actions .star-btn:hover,
+  .todo-list li:not(.selected) .item-actions .star-btn:focus,
+  .todo-list li:not(.selected) .item-actions .star-btn:active {
+    color: var(--color-text-lighter);
   }
 }
 
@@ -859,8 +765,10 @@ h1 span:focus {
   outline: none;
 }
 
-.add-todo button:hover {
-  background-color: var(--color-primary-light);
+@media (hover: hover) {
+  .add-todo button:hover {
+    background-color: var(--color-primary-light);
+  }
 }
 
 @media screen and (width <= 768px) {
