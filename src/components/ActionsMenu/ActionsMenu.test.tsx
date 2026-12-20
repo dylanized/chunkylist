@@ -52,7 +52,6 @@ describe("ActionsMenu", () => {
     render(
       <ActionsMenu
         {...mockProps}
-        hasTodos={true}
         hasCompletedTodos={false}
         hasArchivedTodos={false}
       />,
@@ -100,14 +99,8 @@ describe("ActionsMenu", () => {
     expect(wrapper).not.toHaveClass("menu-active")
   })
 
-  it("hides the popover when there are no todos", () => {
-    const { rerender } = render(<ActionsMenu {...mockProps} />)
-
-    expect(document.querySelector(".kebab-popover")).not.toHaveAttribute(
-      "hidden",
-    )
-
-    rerender(
+  it("offers About App even when the list is empty", () => {
+    render(
       <ActionsMenu
         {...mockProps}
         hasTodos={false}
@@ -116,6 +109,26 @@ describe("ActionsMenu", () => {
       />,
     )
 
-    expect(document.querySelector(".kebab-popover")).toHaveAttribute("hidden")
+    // The list actions are gone with the todos; About is not one of them
+    expect(screen.queryByText("Clear All")).not.toBeInTheDocument()
+    expect(screen.queryByText("Archive Done")).not.toBeInTheDocument()
+    expect(screen.getByText("About App")).toBeInTheDocument()
+  })
+
+  it("opens the About dialog and closes it again", () => {
+    render(<ActionsMenu {...mockProps} />)
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
+
+    fireEvent.click(screen.getByText("About App"))
+
+    const dialog = screen.getByRole("dialog")
+    expect(dialog).toBeInTheDocument()
+    expect(dialog).toHaveTextContent("minimal todo-list app")
+    expect(dialog).toHaveTextContent("local cache")
+
+    fireEvent.click(screen.getByRole("button", { name: "Close" }))
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
   })
 })

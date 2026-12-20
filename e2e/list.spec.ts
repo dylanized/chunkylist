@@ -193,6 +193,43 @@ test.describe("the actions menu", () => {
 
     await expect(todoItems(page)).toHaveCount(0)
   })
+
+  test("opens the About dialog and closes it again", async ({ page }) => {
+    await startEmpty(page)
+    await addTodo(page, "Buy milk")
+
+    await openMenu(page)
+    await page.getByText("About App").click()
+
+    const dialog = page.getByRole("dialog")
+    await expect(dialog).toBeVisible()
+    await expect(dialog).toContainText("minimal todo-list app")
+    await expect(dialog).toContainText("local cache")
+
+    await dialog.getByRole("button", { name: "Close" }).click()
+    await expect(dialog).toBeHidden()
+
+    // Escape and a click on the backdrop close it too
+    await openMenu(page)
+    await page.getByText("About App").click()
+    await expect(dialog).toBeVisible()
+    await page.keyboard.press("Escape")
+    await expect(dialog).toBeHidden()
+
+    await openMenu(page)
+    await page.getByText("About App").click()
+    await expect(dialog).toBeVisible()
+    await page.mouse.click(4, 4)
+    await expect(dialog).toBeHidden()
+  })
+
+  test("offers About App with an empty list", async ({ page }) => {
+    await startEmpty(page)
+
+    await openMenu(page)
+    await expect(page.getByText("About App")).toBeVisible()
+    await expect(page.getByText("Clear All")).toBeHidden()
+  })
 })
 
 test.describe("dragging", () => {

@@ -288,6 +288,10 @@ button:focus-visible {
   color: var(--color-delete); /* Red */
 }
 
+.about-app-item:hover svg {
+  color: var(--color-text-medium);
+}
+
 @media screen and (width <= 480px) {
   .kebab-popover {
     min-width: 200px;
@@ -300,6 +304,86 @@ button:focus-visible {
 
   .kebab-menu-wrapper:hover .kebab-popover {
     transform: translateY(0);
+  }
+}
+
+/* ==========================================================================
+   About Modal
+   ========================================================================== */
+
+.about-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgb(17 17 17 / 35%);
+  animation: about-fade-in 0.15s ease;
+}
+
+.about-modal {
+  width: 100%;
+  max-width: 380px;
+  padding: 24px 24px 20px;
+  border-radius: 16px;
+  background: var(--color-bg-white);
+  box-shadow:
+    0 20px 50px rgb(0 0 0 / 22%),
+    0 2px 6px rgb(0 0 0 / 10%);
+  text-align: center;
+  animation: about-rise-in 0.18s ease;
+}
+
+.about-modal h2 {
+  margin: 0 0 10px;
+  font-size: 1.25em;
+  color: var(--color-text-dark);
+}
+
+.about-modal p {
+  margin: 0 0 20px;
+  font-size: 0.95em;
+  line-height: 1.55;
+  color: var(--color-text-medium);
+}
+
+.about-close {
+  width: 100%;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 8px;
+  background-color: var(--color-primary);
+  color: var(--color-bg-white);
+  font-size: 1em;
+  font-weight: bold;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+@media (hover: hover) {
+  .about-close:hover {
+    background-color: var(--color-primary-light);
+  }
+}
+
+.about-close:focus,
+.about-close:focus-visible {
+  outline: 3px solid rgb(76 175 80 / 40%);
+  outline-offset: 2px;
+}
+
+@keyframes about-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes about-rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
   }
 }
 
