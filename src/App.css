@@ -369,6 +369,19 @@ h1 span:focus {
   margin: 0;
   width: 100%;
   max-width: var(--desktop-width);
+
+  /* The rows sit on one card: rounded corners, a hairline all round and a
+     soft lift. Rows touch each other, so a row's own bottom border is the
+     only divider. */
+  background: var(--color-bg-white);
+  border-radius: 12px;
+
+  /* The card's outline is a ring, not a border: a border would take 1px from
+     the row's 45px box (box-sizing is content-box here), and the row height is
+     fixed at 45px on a phone. */
+  box-shadow:
+    0 0 0 1px var(--color-border-light),
+    0 1px 2px var(--color-shadow-light);
 }
 
 .todo-list li {
@@ -430,6 +443,22 @@ h1 span:focus {
 
 .todo-list li.selected:hover {
   background-color: var(--color-warning-lighter);
+}
+
+/* The row's own background would square off the card's rounded corners on the
+   first and last row, so those two rows carry the radius. */
+.todo-list li:first-child {
+  border-top-left-radius: 11px;
+  border-top-right-radius: 11px;
+}
+
+/* The last row keeps its 1px bottom border (the row box is a fixed 45px on a
+   phone, and a border is part of that box) but paints it transparent, so the
+   card's own ring is what closes the card. */
+.todo-list li:last-child {
+  border-bottom-color: transparent;
+  border-bottom-left-radius: 11px;
+  border-bottom-right-radius: 11px;
 }
 
 .todo-list li.dragging {
@@ -720,12 +749,15 @@ h1 span:focus {
 .add-todo {
   display: flex;
   gap: 15px;
-  margin-top: 25px;
+  margin-top: 18px;
   width: 100%;
   max-width: var(--desktop-width);
   background: var(--color-bg-white);
-  padding: 20px;
+  padding: 15px;
   border-radius: 12px;
+  box-shadow:
+    0 0 0 1px var(--color-border-light),
+    0 1px 2px var(--color-shadow-light);
 }
 
 .add-todo input {
@@ -745,6 +777,7 @@ h1 span:focus {
 .add-todo input:focus {
   outline: none;
   border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgb(76 175 80 / 18%);
 }
 
 .add-todo button {
